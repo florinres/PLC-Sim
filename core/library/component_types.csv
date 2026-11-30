@@ -1,0 +1,44 @@
+RAIL_L,Șină stânga (L+),Structură,rail,rail_l,20,120,,,,False,False,,,,,out:60,
+RAIL_R,Șină dreapta (L-),Structură,rail,rail_r,20,120,,,,False,False,,,,in:60,,
+JUNCTION,Nod (ramificare / SAU),Structură,junction,junction,20,40,,,,False,False,,,,in:20,out:20,
+COMMENT,Comentariu (text liber),Structură,note,,160,60,,,,False,False,,,,,,"{""TEXT"": ""Comentariu""}"
+NO,Contact NO  -| |-,Contacte,contact,no,60,40,,,,False,True,I0.0,{tag},,in:20,out:20,
+NC,Contact NC  -|/|-,Contacte,contact,nc,60,40,/,,,False,True,I0.1,{tag},,in:20,out:20,
+P_TRIG,Front pozitiv -|P|-,Contacte,contact,p,60,40,P,,,False,True,I0.2,{tag},,in:20,out:20,
+N_TRIG,Front negativ -|N|-,Contacte,contact,n,60,40,N,,,False,True,I0.3,{tag},,in:20,out:20,
+NOT,Inversare flux -|!|-,Contacte,contact,not,60,40,!,,,False,False,,,,in:20,out:20,
+BTN_NO,Buton NO (apăsat = închide),Butoane / senzori,contact,no,60,40,,,button,True,True,I1.0,{tag},,in:20,out:20,
+BTN_NC,Buton NC (apăsat = deschide),Butoane / senzori,contact,nc,60,40,/,,button,True,True,I1.1,{tag},,in:20,out:20,
+ESTOP,Oprire de urgență (NC),Butoane / senzori,contact,nc,60,40,/,,estop,False,True,I1.2,{tag},,in:20,out:20,
+LIMIT_NO,Limitator NO,Butoane / senzori,contact,no,60,40,,,limit,False,True,I1.3,{tag},,in:20,out:20,
+LIMIT_NC,Limitator NC,Butoane / senzori,contact,nc,60,40,/,,limit,False,True,I1.4,{tag},,in:20,out:20,
+SENSOR,Senzor de proximitate (NO),Butoane / senzori,contact,no,60,40,,,sensor,False,True,I1.5,{tag},,in:20,out:20,
+COIL,Bobină      -( )-,Bobine,coil,coil,60,40,,,,False,True,Q0.0,{tag},,in:20,out:20,
+COIL_N,Bobină neg. -(/)-,Bobine,coil,coil_n,60,40,/,,,False,True,Q0.1,{tag},,in:20,out:20,
+SET,Set          -(S)-,Bobine,coil,set,60,40,S,,,False,True,Q0.2,{tag},,in:20,out:20,
+RESET,Reset        -(R)-,Bobine,coil,reset,60,40,R,,,False,True,Q0.3,{tag},,in:20,out:20,
+LAMP,Bec / lampă,Sarcini (ieșiri),load,coil,60,40,X,,,False,True,Q1.0,{tag},,in:20,out:20,
+MOTOR,Motor,Sarcini (ieșiri),load,coil,60,40,M,,,False,True,Q1.1,{tag},,in:20,out:20,
+BUZZER,Sirenă / buzzer,Sarcini (ieșiri),load,coil,60,40,~,,,False,True,Q1.2,{tag},,in:20,out:20,
+VALVE,Electroventil,Sarcini (ieșiri),load,coil,60,40,V,,,False,True,Q1.3,{tag},,in:20,out:20,
+SR,Bistabil SR (set dominant),Bistabile,box,sr,100,60,,SR,,False,True,M0.0,{tag},,S1:20;R:40,Q1:20,
+RS,Bistabil RS (reset dominant),Bistabile,box,rs,100,60,,RS,,False,True,M0.1,{tag},,S:20;R1:40,Q1:20,
+TON,Timer TON (întârziere la anclanșare),Timere / contoare,box,ton,100,60,,TON,,False,True,T1,{tag}  PT={PT},,IN:20,Q:20,"{""PT"": ""T#5s""}"
+TOF,Timer TOF (întârziere la declanșare),Timere / contoare,box,tof,100,60,,TOF,,False,True,T2,{tag}  PT={PT},,IN:20,Q:20,"{""PT"": ""T#5s""}"
+TP,Timer TP (impuls de durată fixă),Timere / contoare,box,tp,100,60,,TP,,False,True,T3,{tag}  PT={PT},,IN:20,Q:20,"{""PT"": ""T#2s""}"
+CTU,Contor CTU (numără în sus),Timere / contoare,box,ctu,100,60,,CTU,,False,True,C1,{tag}  PV={PV},,CU:20;R:40,Q:20,"{""PV"": ""10""}"
+CTD,Contor CTD (numără în jos),Timere / contoare,box,ctd,100,60,,CTD,,False,True,C2,{tag}  PV={PV},,CD:20;LD:40,Q:20,"{""PV"": ""10""}"
+CMP_EQ,Comparator == (egal),Comparatoare,box,cmp,100,40,,CMP ==,,False,False,,{IN1} == {IN2},==,IN:20,Q:20,"{""IN1"": ""0"", ""IN2"": ""0""}"
+CMP_NE,Comparator <> (diferit),Comparatoare,box,cmp,100,40,,CMP <>,,False,False,,{IN1} <> {IN2},<>,IN:20,Q:20,"{""IN1"": ""0"", ""IN2"": ""0""}"
+CMP_GT,Comparator > (mai mare),Comparatoare,box,cmp,100,40,,CMP >,,False,False,,{IN1} > {IN2},>,IN:20,Q:20,"{""IN1"": ""0"", ""IN2"": ""0""}"
+CMP_GE,Comparator >= (mai mare sau egal),Comparatoare,box,cmp,100,40,,CMP >=,,False,False,,{IN1} >= {IN2},>=,IN:20,Q:20,"{""IN1"": ""0"", ""IN2"": ""0""}"
+CMP_LT,Comparator < (mai mic),Comparatoare,box,cmp,100,40,,CMP <,,False,False,,{IN1} < {IN2},<,IN:20,Q:20,"{""IN1"": ""0"", ""IN2"": ""0""}"
+CMP_LE,Comparator <= (mai mic sau egal),Comparatoare,box,cmp,100,40,,CMP <=,,False,False,,{IN1} <= {IN2},<=,IN:20,Q:20,"{""IN1"": ""0"", ""IN2"": ""0""}"
+ADD,ADD  OUT := IN1 + IN2 (adunare),Matematică,box,math,120,40,,ADD,,False,False,,{OUT} := {IN1} + {IN2},+,EN:20,ENO:20,"{""IN1"": ""0"", ""IN2"": ""0"", ""OUT"": ""MW0""}"
+SUB,SUB  OUT := IN1 - IN2 (scădere),Matematică,box,math,120,40,,SUB,,False,False,,{OUT} := {IN1} - {IN2},-,EN:20,ENO:20,"{""IN1"": ""0"", ""IN2"": ""0"", ""OUT"": ""MW0""}"
+MUL,MUL  OUT := IN1 * IN2 (înmulțire),Matematică,box,math,120,40,,MUL,,False,False,,{OUT} := {IN1} * {IN2},*,EN:20,ENO:20,"{""IN1"": ""0"", ""IN2"": ""0"", ""OUT"": ""MW0""}"
+DIV,DIV  OUT := IN1 / IN2 (împărțire),Matematică,box,math,120,40,,DIV,,False,False,,{OUT} := {IN1} / {IN2},/,EN:20,ENO:20,"{""IN1"": ""0"", ""IN2"": ""0"", ""OUT"": ""MW0""}"
+MOVE,MOVE  OUT := IN (copiere valoare),Matematică,box,math,120,40,,MOVE,,False,False,,{OUT} := {IN},move,EN:20,ENO:20,"{""IN"": ""0"", ""OUT"": ""MW0""}"
+AND2,Poartă AND (toate intrările active),Logică,box,and,80,60,,AND,,False,False,,,,IN1:20;IN2:40,Q:30,
+OR2,Poartă OR (cel puțin una activă),Logică,box,or,80,60,,OR,,False,False,,,,IN1:20;IN2:40,Q:30,
+XOR2,Poartă XOR (exact una activă),Logică,box,xor,80,60,,XOR,,False,False,,,,IN1:20;IN2:40,Q:30,

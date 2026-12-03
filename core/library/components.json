@@ -1,0 +1,1311 @@
+{
+    "RAIL_R": {
+        "label": "Șină dreapta (L-)",
+        "group": "Structură",
+        "kind": "rail",
+        "logic": "rail_r",
+        "w": 20,
+        "h": 120,
+        "mark": "",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                60
+            ]
+        ],
+        "outputs": [],
+        "params": {}
+    },
+    "JUNCTION": {
+        "label": "Nod (ramificare / SAU)",
+        "group": "Structură",
+        "kind": "junction",
+        "logic": "junction",
+        "w": 20,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "COMMENT": {
+        "label": "Comentariu (text liber)",
+        "group": "Structură",
+        "kind": "note",
+        "logic": "",
+        "w": 160,
+        "h": 60,
+        "mark": "",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [],
+        "outputs": [],
+        "params": {
+            "TEXT": "Comentariu"
+        }
+    },
+    "NO": {
+        "label": "Contact NO  -| |-",
+        "group": "Contacte",
+        "kind": "contact",
+        "logic": "no",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I0.0",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "NC": {
+        "label": "Contact NC  -|/|-",
+        "group": "Contacte",
+        "kind": "contact",
+        "logic": "nc",
+        "w": 60,
+        "h": 40,
+        "mark": "/",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I0.1",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "P_TRIG": {
+        "label": "Front pozitiv -|P|-",
+        "group": "Contacte",
+        "kind": "contact",
+        "logic": "p",
+        "w": 60,
+        "h": 40,
+        "mark": "P",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I0.2",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "N_TRIG": {
+        "label": "Front negativ -|N|-",
+        "group": "Contacte",
+        "kind": "contact",
+        "logic": "n",
+        "w": 60,
+        "h": 40,
+        "mark": "N",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I0.3",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "NOT": {
+        "label": "Inversare flux -|!|-",
+        "group": "Contacte",
+        "kind": "contact",
+        "logic": "not",
+        "w": 60,
+        "h": 40,
+        "mark": "!",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "BTN_NO": {
+        "label": "Buton NO (apăsat = închide)",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "no",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "button",
+        "momentary": true,
+        "has_tag": true,
+        "default_tag": "I1.0",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "BTN_NC": {
+        "label": "Buton NC (apăsat = deschide)",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "nc",
+        "w": 60,
+        "h": 40,
+        "mark": "/",
+        "title": "",
+        "actuator": "button",
+        "momentary": true,
+        "has_tag": true,
+        "default_tag": "I1.1",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "ESTOP": {
+        "label": "Oprire de urgență (NC)",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "nc",
+        "w": 60,
+        "h": 40,
+        "mark": "/",
+        "title": "",
+        "actuator": "estop",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I1.2",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "LIMIT_NO": {
+        "label": "Limitator NO",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "no",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "limit",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I1.3",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "LIMIT_NC": {
+        "label": "Limitator NC",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "nc",
+        "w": 60,
+        "h": 40,
+        "mark": "/",
+        "title": "",
+        "actuator": "limit",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I1.4",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "SENSOR": {
+        "label": "Senzor de proximitate (NO)",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "no",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "sensor",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I1.5",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "COIL": {
+        "label": "Bobină      -( )-",
+        "group": "Bobine",
+        "kind": "coil",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q0.0",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "COIL_N": {
+        "label": "Bobină neg. -(/)-",
+        "group": "Bobine",
+        "kind": "coil",
+        "logic": "coil_n",
+        "w": 60,
+        "h": 40,
+        "mark": "/",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q0.1",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "SET": {
+        "label": "Set          -(S)-",
+        "group": "Bobine",
+        "kind": "coil",
+        "logic": "set",
+        "w": 60,
+        "h": 40,
+        "mark": "S",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q0.2",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "RESET": {
+        "label": "Reset        -(R)-",
+        "group": "Bobine",
+        "kind": "coil",
+        "logic": "reset",
+        "w": 60,
+        "h": 40,
+        "mark": "R",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q0.3",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "LAMP": {
+        "label": "Bec / lampă",
+        "group": "Sarcini (ieșiri)",
+        "kind": "load",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "X",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q1.0",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "MOTOR": {
+        "label": "Motor",
+        "group": "Sarcini (ieșiri)",
+        "kind": "load",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "M",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q1.1",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "BUZZER": {
+        "label": "Sirenă / buzzer",
+        "group": "Sarcini (ieșiri)",
+        "kind": "load",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "~",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q1.2",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "VALVE": {
+        "label": "Electroventil",
+        "group": "Sarcini (ieșiri)",
+        "kind": "load",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "V",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q1.3",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "SR": {
+        "label": "Bistabil SR (set dominant)",
+        "group": "Bistabile",
+        "kind": "box",
+        "logic": "sr",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "SR",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "M0.0",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "S1",
+                20
+            ],
+            [
+                "R",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q1",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "RS": {
+        "label": "Bistabil RS (reset dominant)",
+        "group": "Bistabile",
+        "kind": "box",
+        "logic": "rs",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "RS",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "M0.1",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "S",
+                20
+            ],
+            [
+                "R1",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q1",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "TON": {
+        "label": "Timer TON (întârziere la anclanșare)",
+        "group": "Timere / contoare",
+        "kind": "box",
+        "logic": "ton",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "TON",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "T1",
+        "fmt": "{tag}  PT={PT}",
+        "op": "",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "PT": "T#5s"
+        }
+    },
+    "TOF": {
+        "label": "Timer TOF (întârziere la declanșare)",
+        "group": "Timere / contoare",
+        "kind": "box",
+        "logic": "tof",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "TOF",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "T2",
+        "fmt": "{tag}  PT={PT}",
+        "op": "",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "PT": "T#5s"
+        }
+    },
+    "TP": {
+        "label": "Timer TP (impuls de durată fixă)",
+        "group": "Timere / contoare",
+        "kind": "box",
+        "logic": "tp",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "TP",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "T3",
+        "fmt": "{tag}  PT={PT}",
+        "op": "",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "PT": "T#2s"
+        }
+    },
+    "CTU": {
+        "label": "Contor CTU (numără în sus)",
+        "group": "Timere / contoare",
+        "kind": "box",
+        "logic": "ctu",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "CTU",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "C1",
+        "fmt": "{tag}  PV={PV}",
+        "op": "",
+        "inputs": [
+            [
+                "CU",
+                20
+            ],
+            [
+                "R",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "PV": "10"
+        }
+    },
+    "CTD": {
+        "label": "Contor CTD (numără în jos)",
+        "group": "Timere / contoare",
+        "kind": "box",
+        "logic": "ctd",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "CTD",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "C2",
+        "fmt": "{tag}  PV={PV}",
+        "op": "",
+        "inputs": [
+            [
+                "CD",
+                20
+            ],
+            [
+                "LD",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "PV": "10"
+        }
+    },
+    "CMP_EQ": {
+        "label": "Comparator == (egal)",
+        "group": "Comparatoare",
+        "kind": "box",
+        "logic": "cmp",
+        "w": 100,
+        "h": 40,
+        "mark": "",
+        "title": "CMP ==",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{IN1} == {IN2}",
+        "op": "==",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0"
+        }
+    },
+    "CMP_NE": {
+        "label": "Comparator <> (diferit)",
+        "group": "Comparatoare",
+        "kind": "box",
+        "logic": "cmp",
+        "w": 100,
+        "h": 40,
+        "mark": "",
+        "title": "CMP <>",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{IN1} <> {IN2}",
+        "op": "<>",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0"
+        }
+    },
+    "CMP_GT": {
+        "label": "Comparator > (mai mare)",
+        "group": "Comparatoare",
+        "kind": "box",
+        "logic": "cmp",
+        "w": 100,
+        "h": 40,
+        "mark": "",
+        "title": "CMP >",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{IN1} > {IN2}",
+        "op": ">",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0"
+        }
+    },
+    "CMP_GE": {
+        "label": "Comparator >= (mai mare sau egal)",
+        "group": "Comparatoare",
+        "kind": "box",
+        "logic": "cmp",
+        "w": 100,
+        "h": 40,
+        "mark": "",
+        "title": "CMP >=",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{IN1} >= {IN2}",
+        "op": ">=",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0"
+        }
+    },
+    "CMP_LT": {
+        "label": "Comparator < (mai mic)",
+        "group": "Comparatoare",
+        "kind": "box",
+        "logic": "cmp",
+        "w": 100,
+        "h": 40,
+        "mark": "",
+        "title": "CMP <",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{IN1} < {IN2}",
+        "op": "<",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0"
+        }
+    },
+    "CMP_LE": {
+        "label": "Comparator <= (mai mic sau egal)",
+        "group": "Comparatoare",
+        "kind": "box",
+        "logic": "cmp",
+        "w": 100,
+        "h": 40,
+        "mark": "",
+        "title": "CMP <=",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{IN1} <= {IN2}",
+        "op": "<=",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0"
+        }
+    },
+    "ADD": {
+        "label": "ADD  OUT := IN1 + IN2 (adunare)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "ADD",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN1} + {IN2}",
+        "op": "+",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0",
+            "OUT": "MW0"
+        }
+    },
+    "SUB": {
+        "label": "SUB  OUT := IN1 - IN2 (scădere)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "SUB",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN1} - {IN2}",
+        "op": "-",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0",
+            "OUT": "MW0"
+        }
+    },
+    "MUL": {
+        "label": "MUL  OUT := IN1 * IN2 (înmulțire)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "MUL",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN1} * {IN2}",
+        "op": "*",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0",
+            "OUT": "MW0"
+        }
+    },
+    "DIV": {
+        "label": "DIV  OUT := IN1 / IN2 (împărțire)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "DIV",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN1} / {IN2}",
+        "op": "/",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0",
+            "OUT": "MW0"
+        }
+    },
+    "MOVE": {
+        "label": "MOVE  OUT := IN (copiere valoare)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "MOVE",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN}",
+        "op": "move",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN": "0",
+            "OUT": "MW0"
+        }
+    },
+    "AND2": {
+        "label": "Poartă AND (toate intrările active)",
+        "group": "Logică",
+        "kind": "box",
+        "logic": "and",
+        "w": 80,
+        "h": 60,
+        "mark": "",
+        "title": "AND",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "IN1",
+                20
+            ],
+            [
+                "IN2",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                30
+            ]
+        ],
+        "params": {}
+    },
+    "OR2": {
+        "label": "Poartă OR (cel puțin una activă)",
+        "group": "Logică",
+        "kind": "box",
+        "logic": "or",
+        "w": 80,
+        "h": 60,
+        "mark": "",
+        "title": "OR",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "IN1",
+                20
+            ],
+            [
+                "IN2",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                30
+            ]
+        ],
+        "params": {}
+    },
+    "XOR2": {
+        "label": "Poartă XOR (exact una activă)",
+        "group": "Logică",
+        "kind": "box",
+        "logic": "xor",
+        "w": 80,
+        "h": 60,
+        "mark": "",
+        "title": "XOR",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "IN1",
+                20
+            ],
+            [
+                "IN2",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                30
+            ]
+        ],
+        "params": {}
+    }
+}

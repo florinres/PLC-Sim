@@ -1,9 +1,11 @@
 """Aplicația 1: editorul de circuite LAD.  Rulare:  python -m editor.main"""
 import sys
+import os
 from pathlib import Path
 
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QMainWindow, QMessageBox)
+from PySide6.QtGui import QAction, QIcon, QKeySequence
 from PySide6.QtCore import Qt
 
 from core.io import load_circuit, save_circuit
@@ -11,7 +13,7 @@ from editor.canvas import CircuitScene, CircuitView
 from editor.palette import Palette
 
 CIRCUITS_DIR = Path(__file__).resolve().parents[1] / "circuits"
-
+ICON_PATH = Path(__file__).resolve().parent / "resources" / "icon.png"
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -73,7 +75,13 @@ class MainWindow(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
+    if not ICON_PATH.exists():
+        raise FileNotFoundError(f"Icon not found: {ICON_PATH}")
+    icon = QIcon(str(ICON_PATH))
+    print("Icon loaded:", not icon.isNull(), ICON_PATH)
+    app.setWindowIcon(icon)
     w = MainWindow()
+    w.setWindowIcon(icon)
     w.show()
     sys.exit(app.exec())
 

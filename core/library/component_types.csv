@@ -42,3 +42,48 @@ MOVE,MOVE  OUT := IN (copiere valoare),Matematică,box,math,120,40,,MOVE,,False,
 AND2,Poartă AND (toate intrările active),Logică,box,and,80,60,,AND,,False,False,,,,IN1:20;IN2:40,Q:30,
 OR2,Poartă OR (cel puțin una activă),Logică,box,or,80,60,,OR,,False,False,,,,IN1:20;IN2:40,Q:30,
 XOR2,Poartă XOR (exact una activă),Logică,box,xor,80,60,,XOR,,False,False,,,,IN1:20;IN2:40,Q:30,
+SWITCH_NO,Comutator cu reținere NO,Butoane / senzori,contact,no,60,40,,,switch,FALSE,TRUE,I1.6,{tag},,in:20,out:20,
+SWITCH_NC,Comutator cu reținere NC,Butoane / senzori,contact,nc,60,40,/,,switch,FALSE,TRUE,I1.7,{tag},,in:20,out:20,
+SENSOR_NC,Senzor de proximitate (NC),Butoane / senzori,contact,nc,60,40,/,,sensor,FALSE,TRUE,I2.0,{tag},,in:20,out:20,
+THERMOSTAT,Termostat / senzor temp. (NO),Butoane / senzori,contact,no,60,40,,,sensor,FALSE,TRUE,I2.1,{tag},,in:20,out:20,
+PRESS_SW,Presostat / senzor presiune (NO),Butoane / senzori,contact,no,60,40,,,sensor,FALSE,TRUE,I2.2,{tag},,in:20,out:20,
+LEVEL_SW,Senzor de nivel / plutitor (NO),Butoane / senzori,contact,no,60,40,,,sensor,FALSE,TRUE,I2.3,{tag},,in:20,out:20,
+COIL_P,Bobină front poz. -(P)-,Bobine,coil,coil_p,60,40,P,,,FALSE,TRUE,M1.0,{tag},,in:20,out:20,
+COIL_N_TRIG,Bobină front neg. -(N)-,Bobine,coil,coil_n_trig,60,40,N,,,FALSE,TRUE,M1.1,{tag},,in:20,out:20,
+HEATER,Rezistență încălzire,Sarcini (ieșiri),load,coil,60,40,H,,,FALSE,TRUE,Q1.4,{tag},,in:20,out:20,
+PUMP,Pompă,Sarcini (ieșiri),load,coil,60,40,P,,,FALSE,TRUE,Q1.5,{tag},,in:20,out:20,
+CONVEYOR,Bandă transportoare,Sarcini (ieșiri),load,coil,60,40,T,,,FALSE,TRUE,Q1.6,{tag},,in:20,out:20,
+CYLINDER,Cilindru pneumatic,Sarcini (ieșiri),load,coil,60,40,C,,,FALSE,TRUE,Q1.7,{tag},,in:20,out:20,
+FF_T,Bistabil T (Toggle la front),Bistabile,box,toggle,100,60,,T-FF,,FALSE,TRUE,M0.2,{tag},,CLK:20;R:40,Q:20,
+TONR,Timer TONR (retentiv cu reset),Timere / contoare,box,tonr,120,60,,TONR,,FALSE,TRUE,T4,{tag}  PT={PT},,IN:20;R:40,Q:20,"{""PT"": ""T#10s""}"
+CTUD,Contor CTUD (sus / jos),Timere / contoare,box,ctud,120,100,,CTUD,,FALSE,TRUE,C3,{tag}  PV={PV},,CU:20;CD:40;R:60;LD:80,QU:20;QD:60,"{""PV"": ""10""}"
+IN_RANGE,Comparator IN_RANGE (în interval),Comparatoare,box,cmp,120,40,,IN_RNG,,FALSE,FALSE,,{MIN} <= {VAL} <= {MAX},in_range,IN:20,Q:20,"{""MIN"": ""0"", ""VAL"": ""MW0"", ""MAX"": ""100""}"
+OUT_RANGE,Comparator OUT_RANGE (în afară),Comparatoare,box,cmp,120,40,,OUT_RNG,,FALSE,FALSE,,{VAL} < {MIN} | > {MAX},out_range,IN:20,Q:20,"{""MIN"": ""0"", ""VAL"": ""MW0"", ""MAX"": ""100""}"
+MOD,MOD  OUT := IN1 MOD IN2 (rest),Matematică,box,math,120,40,,MOD,,FALSE,FALSE,,{OUT} := {IN1} % {IN2},%,EN:20,ENO:20,"{""IN1"": ""0"", ""IN2"": ""1"", ""OUT"": ""MW0""}"
+INC,INC  OUT := OUT + 1 (increment),Matematică,box,math,120,40,,INC,,FALSE,FALSE,,{OUT} := {OUT} + 1,inc,EN:20,ENO:20,"{""OUT"": ""MW0""}"
+DEC,DEC  OUT := OUT - 1 (decrement),Matematică,box,math,120,40,,DEC,,FALSE,FALSE,,{OUT} := {OUT} - 1,dec,EN:20,ENO:20,"{""OUT"": ""MW0""}"
+ABS,ABS  OUT := |IN| (modul),Matematică,box,math,120,40,,ABS,,FALSE,FALSE,,{OUT} := |{IN}|,abs,EN:20,ENO:20,"{""IN"": ""0"", ""OUT"": ""MW0""}"
+MIN,MIN  OUT := MIN(IN1 ; IN2),Matematică,box,math,120,40,,MIN,,FALSE,FALSE,,{OUT} := MIN({IN1}; {IN2}),min,EN:20,ENO:20,"{""IN1"": ""0"", ""IN2"": ""0"", ""OUT"": ""MW0""}"
+MAX,MAX  OUT := MAX(IN1 ; IN2),Matematică,box,math,120,40,,MAX,,FALSE,FALSE,,{OUT} := MAX({IN1}; {IN2}),max,EN:20,ENO:20,"{""IN1"": ""0"", ""IN2"": ""0"", ""OUT"": ""MW0""}"
+LIMIT,LIMIT  limitare între MIN și MAX,Matematică,box,math,120,40,,LIMIT,,FALSE,FALSE,,{OUT} := LIMIT({MIN}..{MAX}),limit,EN:20,ENO:20,"{""MIN"": ""0"", ""IN"": ""MW0"", ""MAX"": ""100"", ""OUT"": ""MW2""}"
+SEL,SEL  selector binar (G ? IN1 : IN0),Matematică,box,sel,120,60,,SEL,,FALSE,FALSE,,{OUT} := G ? {IN1} : {IN0},sel,EN:20;G:40,ENO:20,"{""IN0"": ""0"", ""IN1"": ""1"", ""OUT"": ""MW0""}"
+SCALE,SCALE  scalare analogică (0..27648),Matematică,box,scale,120,40,,SCALE,,FALSE,FALSE,,{OUT} := SCALE({IN} -> {MIN}..{MAX}),scale,EN:20,ENO:20,"{""IN"": ""IW64"", ""MIN"": ""0.0"", ""MAX"": ""100.0"", ""OUT"": ""MD0""}"
+NAND2,Poartă NAND (negat AND),Logică,box,nand,100,60,,NAND,,FALSE,FALSE,,,,IN1:20;IN2:40,Q:20,
+NOR2,Poartă NOR (negat OR),Logică,box,nor,100,60,,NOR,,FALSE,FALSE,,,,IN1:20;IN2:40,Q:20,
+AND3,Poartă AND cu 3 intrări,Logică,box,and,100,80,,AND3,,FALSE,FALSE,,,,IN1:20;IN2:40;IN3:60,Q:40,
+OR3,Poartă OR cu 3 intrări,Logică,box,or,100,80,,OR3,,FALSE,FALSE,,,,IN1:20;IN2:40;IN3:60,Q:40,
+PWR_24V,Sursă +24V DC,Alimentare,rail,pwr_24v,40,80,,,supply,False,False,,+24V,,,out:40,
+PWR_12V,Sursă +12V DC,Alimentare,rail,pwr_12v,40,80,,,supply,False,False,,+12V,,,out:40,
+PWR_5V,Sursă +5V DC,Alimentare,rail,pwr_5v,40,80,,,supply,False,False,,+5V,,,out:40,
+PWR_3V3,Sursă +3.3V DC,Alimentare,rail,pwr_3v3,40,80,,,supply,False,False,,+3.3V,,,out:40,
+GND,Masă / GND (0V),Alimentare,rail,gnd,40,80,,,gnd,False,False,,GND,,in:40,,
+NETWORK,Separator Network (Rung TIA),Structură,note,,240,40,,,,False,False,,,,,,"{""NR"": ""1"", ""TITLE"": ""Network 1""}"
+RET,Ieșire din bloc  -(RET)-,Bobine,coil,ret,60,40,RET,,,False,False,,,,in:20,,
+NORM_X,NORM_X  normalizare (0..27648 -> 0.0..1.0),Matematică,box,norm_x,120,60,,NORM_X,,False,False,,{OUT} := NORM({IN}),norm_x,EN:20;IN:40,ENO:20,"{""MIN"": ""0"", ""IN"": ""IW64"", ""MAX"": ""27648"", ""OUT"": ""MD0""}"
+SCALE_X,SCALE_X  scalare (0.0..1.0 -> MIN..MAX),Matematică,box,scale_x,120,60,,SCALE_X,,False,False,,{OUT} := SCALE({IN}),scale_x,EN:20;IN:40,ENO:20,"{""MIN"": ""0.0"", ""IN"": ""MD0"", ""MAX"": ""100.0"", ""OUT"": ""MD4""}"
+CONVERT,CONVERT  conversie tip (Int <-> Real),Matematică,box,convert,120,40,,CONV,,False,False,,{OUT} := CONV({IN}),conv,EN:20,ENO:20,"{""IN"": ""MW0"", ""OUT"": ""MD0""}"
+SHL,SHL  deplasare biți la stânga,Matematică,box,math,120,40,,SHL,,False,False,,{OUT} := {IN} << {N},shl,EN:20,ENO:20,"{""IN"": ""MW0"", ""N"": ""1"", ""OUT"": ""MW0""}"
+SHR,SHR  deplasare biți la dreapta,Matematică,box,math,120,40,,SHR,,False,False,,{OUT} := {IN} >> {N},shr,EN:20,ENO:20,"{""IN"": ""MW0"", ""N"": ""1"", ""OUT"": ""MW0""}"
+AND_W,AND_W  și logic pe cuvânt (16 biți),Matematică,box,math,120,40,,AND_W,,False,False,,{OUT} := {IN1} & {IN2},and_w,EN:20,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""16#00FF"", ""OUT"": ""MW2""}"
+OR_W,OR_W  sau logic pe cuvânt (16 biți),Matematică,box,math,120,40,,OR_W,,False,False,,{OUT} := {IN1} | {IN2},or_w,EN:20,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""16#0001"", ""OUT"": ""MW2""}"
+CALL_FC,Apel funcție FC / bloc FB,Structură,box,call,120,40,,CALL,,False,True,FC1,{tag},,EN:20,ENO:20,"{""DB"": ""DB1""}"

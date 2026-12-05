@@ -1,4 +1,28 @@
 {
+    "RAIL_L": {
+        "label": "Șină stânga (L+)",
+        "group": "Structură",
+        "kind": "rail",
+        "logic": "rail_l",
+        "w": 20,
+        "h": 120,
+        "mark": "",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [],
+        "outputs": [
+            [
+                "out",
+                60
+            ]
+        ],
+        "params": {}
+    },
     "RAIL_R": {
         "label": "Șină dreapta (L-)",
         "group": "Structură",
@@ -1307,5 +1331,1409 @@
             ]
         ],
         "params": {}
+    },
+    "SWITCH_NO": {
+        "label": "Comutator cu reținere NO",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "no",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "switch",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I1.6",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "SWITCH_NC": {
+        "label": "Comutator cu reținere NC",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "nc",
+        "w": 60,
+        "h": 40,
+        "mark": "/",
+        "title": "",
+        "actuator": "switch",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I1.7",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "SENSOR_NC": {
+        "label": "Senzor de proximitate (NC)",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "nc",
+        "w": 60,
+        "h": 40,
+        "mark": "/",
+        "title": "",
+        "actuator": "sensor",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I2.0",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "THERMOSTAT": {
+        "label": "Termostat / senzor temp. (NO)",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "no",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "sensor",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I2.1",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "PRESS_SW": {
+        "label": "Presostat / senzor presiune (NO)",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "no",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "sensor",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I2.2",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "LEVEL_SW": {
+        "label": "Senzor de nivel / plutitor (NO)",
+        "group": "Butoane / senzori",
+        "kind": "contact",
+        "logic": "no",
+        "w": 60,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "sensor",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "I2.3",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "COIL_P": {
+        "label": "Bobină front poz. -(P)-",
+        "group": "Bobine",
+        "kind": "coil",
+        "logic": "coil_p",
+        "w": 60,
+        "h": 40,
+        "mark": "P",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "M1.0",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "COIL_N_TRIG": {
+        "label": "Bobină front neg. -(N)-",
+        "group": "Bobine",
+        "kind": "coil",
+        "logic": "coil_n_trig",
+        "w": 60,
+        "h": 40,
+        "mark": "N",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "M1.1",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "HEATER": {
+        "label": "Rezistență încălzire",
+        "group": "Sarcini (ieșiri)",
+        "kind": "load",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "H",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q1.4",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "PUMP": {
+        "label": "Pompă",
+        "group": "Sarcini (ieșiri)",
+        "kind": "load",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "P",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q1.5",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "CONVEYOR": {
+        "label": "Bandă transportoare",
+        "group": "Sarcini (ieșiri)",
+        "kind": "load",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "T",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q1.6",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "CYLINDER": {
+        "label": "Cilindru pneumatic",
+        "group": "Sarcini (ieșiri)",
+        "kind": "load",
+        "logic": "coil",
+        "w": 60,
+        "h": 40,
+        "mark": "C",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "Q1.7",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "out",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "FF_T": {
+        "label": "Bistabil T (Toggle la front)",
+        "group": "Bistabile",
+        "kind": "box",
+        "logic": "toggle",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "T-FF",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "M0.2",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "CLK",
+                20
+            ],
+            [
+                "R",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "TONR": {
+        "label": "Timer TONR (retentiv cu reset)",
+        "group": "Timere / contoare",
+        "kind": "box",
+        "logic": "tonr",
+        "w": 120,
+        "h": 60,
+        "mark": "",
+        "title": "TONR",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "T4",
+        "fmt": "{tag}  PT={PT}",
+        "op": "",
+        "inputs": [
+            [
+                "IN",
+                20
+            ],
+            [
+                "R",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "PT": "T#10s"
+        }
+    },
+    "CTUD": {
+        "label": "Contor CTUD (sus / jos)",
+        "group": "Timere / contoare",
+        "kind": "box",
+        "logic": "ctud",
+        "w": 120,
+        "h": 100,
+        "mark": "",
+        "title": "CTUD",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "C3",
+        "fmt": "{tag}  PV={PV}",
+        "op": "",
+        "inputs": [
+            [
+                "CU",
+                20
+            ],
+            [
+                "CD",
+                40
+            ],
+            [
+                "R",
+                60
+            ],
+            [
+                "LD",
+                80
+            ]
+        ],
+        "outputs": [
+            [
+                "QU",
+                20
+            ],
+            [
+                "QD",
+                60
+            ]
+        ],
+        "params": {
+            "PV": "10"
+        }
+    },
+    "IN_RANGE": {
+        "label": "Comparator IN_RANGE (în interval)",
+        "group": "Comparatoare",
+        "kind": "box",
+        "logic": "cmp",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "IN_RNG",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{MIN} <= {VAL} <= {MAX}",
+        "op": "in_range",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "MIN": "0",
+            "VAL": "MW0",
+            "MAX": "100"
+        }
+    },
+    "OUT_RANGE": {
+        "label": "Comparator OUT_RANGE (în afară)",
+        "group": "Comparatoare",
+        "kind": "box",
+        "logic": "cmp",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "OUT_RNG",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{VAL} < {MIN} | > {MAX}",
+        "op": "out_range",
+        "inputs": [
+            [
+                "IN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {
+            "MIN": "0",
+            "VAL": "MW0",
+            "MAX": "100"
+        }
+    },
+    "MOD": {
+        "label": "MOD  OUT := IN1 MOD IN2 (rest)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "MOD",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN1} % {IN2}",
+        "op": "%",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "1",
+            "OUT": "MW0"
+        }
+    },
+    "INC": {
+        "label": "INC  OUT := OUT + 1 (increment)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "INC",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {OUT} + 1",
+        "op": "inc",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "OUT": "MW0"
+        }
+    },
+    "DEC": {
+        "label": "DEC  OUT := OUT - 1 (decrement)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "DEC",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {OUT} - 1",
+        "op": "dec",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "OUT": "MW0"
+        }
+    },
+    "ABS": {
+        "label": "ABS  OUT := |IN| (modul)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "ABS",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := |{IN}|",
+        "op": "abs",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN": "0",
+            "OUT": "MW0"
+        }
+    },
+    "MIN": {
+        "label": "MIN  OUT := MIN(IN1 ; IN2)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "MIN",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := MIN({IN1}; {IN2})",
+        "op": "min",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0",
+            "OUT": "MW0"
+        }
+    },
+    "MAX": {
+        "label": "MAX  OUT := MAX(IN1 ; IN2)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "MAX",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := MAX({IN1}; {IN2})",
+        "op": "max",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "0",
+            "IN2": "0",
+            "OUT": "MW0"
+        }
+    },
+    "LIMIT": {
+        "label": "LIMIT  limitare între MIN și MAX",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "LIMIT",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := LIMIT({MIN}..{MAX})",
+        "op": "limit",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "MIN": "0",
+            "IN": "MW0",
+            "MAX": "100",
+            "OUT": "MW2"
+        }
+    },
+    "SEL": {
+        "label": "SEL  selector binar (G ? IN1 : IN0)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "sel",
+        "w": 120,
+        "h": 60,
+        "mark": "",
+        "title": "SEL",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := G ? {IN1} : {IN0}",
+        "op": "sel",
+        "inputs": [
+            [
+                "EN",
+                20
+            ],
+            [
+                "G",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN0": "0",
+            "IN1": "1",
+            "OUT": "MW0"
+        }
+    },
+    "SCALE": {
+        "label": "SCALE  scalare analogică (0..27648)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "scale",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "SCALE",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := SCALE({IN} -> {MIN}..{MAX})",
+        "op": "scale",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN": "IW64",
+            "MIN": "0.0",
+            "MAX": "100.0",
+            "OUT": "MD0"
+        }
+    },
+    "NAND2": {
+        "label": "Poartă NAND (negat AND)",
+        "group": "Logică",
+        "kind": "box",
+        "logic": "nand",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "NAND",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "IN1",
+                20
+            ],
+            [
+                "IN2",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "NOR2": {
+        "label": "Poartă NOR (negat OR)",
+        "group": "Logică",
+        "kind": "box",
+        "logic": "nor",
+        "w": 100,
+        "h": 60,
+        "mark": "",
+        "title": "NOR",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "IN1",
+                20
+            ],
+            [
+                "IN2",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                20
+            ]
+        ],
+        "params": {}
+    },
+    "AND3": {
+        "label": "Poartă AND cu 3 intrări",
+        "group": "Logică",
+        "kind": "box",
+        "logic": "and",
+        "w": 100,
+        "h": 80,
+        "mark": "",
+        "title": "AND3",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "IN1",
+                20
+            ],
+            [
+                "IN2",
+                40
+            ],
+            [
+                "IN3",
+                60
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                40
+            ]
+        ],
+        "params": {}
+    },
+    "OR3": {
+        "label": "Poartă OR cu 3 intrări",
+        "group": "Logică",
+        "kind": "box",
+        "logic": "or",
+        "w": 100,
+        "h": 80,
+        "mark": "",
+        "title": "OR3",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "IN1",
+                20
+            ],
+            [
+                "IN2",
+                40
+            ],
+            [
+                "IN3",
+                60
+            ]
+        ],
+        "outputs": [
+            [
+                "Q",
+                40
+            ]
+        ],
+        "params": {}
+    },
+    "PWR_24V": {
+        "label": "Sursă +24V DC",
+        "group": "Alimentare",
+        "kind": "rail",
+        "logic": "pwr_24v",
+        "w": 40,
+        "h": 80,
+        "mark": "",
+        "title": "",
+        "actuator": "supply",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "+24V",
+        "op": "",
+        "inputs": [],
+        "outputs": [
+            [
+                "out",
+                40
+            ]
+        ],
+        "params": {}
+    },
+    "PWR_12V": {
+        "label": "Sursă +12V DC",
+        "group": "Alimentare",
+        "kind": "rail",
+        "logic": "pwr_12v",
+        "w": 40,
+        "h": 80,
+        "mark": "",
+        "title": "",
+        "actuator": "supply",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "+12V",
+        "op": "",
+        "inputs": [],
+        "outputs": [
+            [
+                "out",
+                40
+            ]
+        ],
+        "params": {}
+    },
+    "PWR_5V": {
+        "label": "Sursă +5V DC",
+        "group": "Alimentare",
+        "kind": "rail",
+        "logic": "pwr_5v",
+        "w": 40,
+        "h": 80,
+        "mark": "",
+        "title": "",
+        "actuator": "supply",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "+5V",
+        "op": "",
+        "inputs": [],
+        "outputs": [
+            [
+                "out",
+                40
+            ]
+        ],
+        "params": {}
+    },
+    "PWR_3V3": {
+        "label": "Sursă +3.3V DC",
+        "group": "Alimentare",
+        "kind": "rail",
+        "logic": "pwr_3v3",
+        "w": 40,
+        "h": 80,
+        "mark": "",
+        "title": "",
+        "actuator": "supply",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "+3.3V",
+        "op": "",
+        "inputs": [],
+        "outputs": [
+            [
+                "out",
+                40
+            ]
+        ],
+        "params": {}
+    },
+    "GND": {
+        "label": "Masă / GND (0V)",
+        "group": "Alimentare",
+        "kind": "rail",
+        "logic": "gnd",
+        "w": 40,
+        "h": 80,
+        "mark": "",
+        "title": "",
+        "actuator": "gnd",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "GND",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                40
+            ]
+        ],
+        "outputs": [],
+        "params": {}
+    },
+    "NETWORK": {
+        "label": "Separator Network (Rung TIA)",
+        "group": "Structură",
+        "kind": "note",
+        "logic": "",
+        "w": 240,
+        "h": 40,
+        "mark": "",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [],
+        "outputs": [],
+        "params": {
+            "NR": "1",
+            "TITLE": "Network 1"
+        }
+    },
+    "RET": {
+        "label": "Ieșire din bloc  -(RET)-",
+        "group": "Bobine",
+        "kind": "coil",
+        "logic": "ret",
+        "w": 60,
+        "h": 40,
+        "mark": "RET",
+        "title": "",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "",
+        "op": "",
+        "inputs": [
+            [
+                "in",
+                20
+            ]
+        ],
+        "outputs": [],
+        "params": {}
+    },
+    "NORM_X": {
+        "label": "NORM_X  normalizare (0..27648 -> 0.0..1.0)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "norm_x",
+        "w": 120,
+        "h": 60,
+        "mark": "",
+        "title": "NORM_X",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := NORM({IN})",
+        "op": "norm_x",
+        "inputs": [
+            [
+                "EN",
+                20
+            ],
+            [
+                "IN",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "MIN": "0",
+            "IN": "IW64",
+            "MAX": "27648",
+            "OUT": "MD0"
+        }
+    },
+    "SCALE_X": {
+        "label": "SCALE_X  scalare (0.0..1.0 -> MIN..MAX)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "scale_x",
+        "w": 120,
+        "h": 60,
+        "mark": "",
+        "title": "SCALE_X",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := SCALE({IN})",
+        "op": "scale_x",
+        "inputs": [
+            [
+                "EN",
+                20
+            ],
+            [
+                "IN",
+                40
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "MIN": "0.0",
+            "IN": "MD0",
+            "MAX": "100.0",
+            "OUT": "MD4"
+        }
+    },
+    "CONVERT": {
+        "label": "CONVERT  conversie tip (Int <-> Real)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "convert",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "CONV",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := CONV({IN})",
+        "op": "conv",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN": "MW0",
+            "OUT": "MD0"
+        }
+    },
+    "SHL": {
+        "label": "SHL  deplasare biți la stânga",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "SHL",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN} << {N}",
+        "op": "shl",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN": "MW0",
+            "N": "1",
+            "OUT": "MW0"
+        }
+    },
+    "SHR": {
+        "label": "SHR  deplasare biți la dreapta",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "SHR",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN} >> {N}",
+        "op": "shr",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN": "MW0",
+            "N": "1",
+            "OUT": "MW0"
+        }
+    },
+    "AND_W": {
+        "label": "AND_W  și logic pe cuvânt (16 biți)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "AND_W",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN1} & {IN2}",
+        "op": "and_w",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "MW0",
+            "IN2": "16#00FF",
+            "OUT": "MW2"
+        }
+    },
+    "OR_W": {
+        "label": "OR_W  sau logic pe cuvânt (16 biți)",
+        "group": "Matematică",
+        "kind": "box",
+        "logic": "math",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "OR_W",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": false,
+        "default_tag": "",
+        "fmt": "{OUT} := {IN1} | {IN2}",
+        "op": "or_w",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "IN1": "MW0",
+            "IN2": "16#0001",
+            "OUT": "MW2"
+        }
+    },
+    "CALL_FC": {
+        "label": "Apel funcție FC / bloc FB",
+        "group": "Structură",
+        "kind": "box",
+        "logic": "call",
+        "w": 120,
+        "h": 40,
+        "mark": "",
+        "title": "CALL",
+        "actuator": "",
+        "momentary": false,
+        "has_tag": true,
+        "default_tag": "FC1",
+        "fmt": "{tag}",
+        "op": "",
+        "inputs": [
+            [
+                "EN",
+                20
+            ]
+        ],
+        "outputs": [
+            [
+                "ENO",
+                20
+            ]
+        ],
+        "params": {
+            "DB": "DB1"
+        }
     }
 }

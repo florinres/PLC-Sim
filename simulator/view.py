@@ -32,8 +32,9 @@ class SimComponentItem(ComponentItem):
 
 
 class SimWire(WireItem):
-    def __init__(self, src_port):
-        super().__init__(src_port)
+    def __init__(self, src_port, style="solid", points=None):
+        super().__init__(src_port, style, editable=False)
+        self.set_points(points or [])
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, False)
         self._on = None
         self.set_energized(False)
@@ -41,7 +42,7 @@ class SimWire(WireItem):
     def set_energized(self, on):
         if on != self._on:
             self._on = on
-            self.setPen(QPen(ACTIVE, 3.5) if on else QPen(IDLE_WIRE, 2))
+            self.setPen(self._pen_for(ACTIVE) if on else self._pen_for(IDLE_WIRE))
 
 
 class SimScene(QGraphicsScene):
@@ -55,8 +56,8 @@ class SimScene(QGraphicsScene):
         self._held = None
 
     def drawBackground(self, painter, rect):
-        painter.fillRect(rect, QColor("#fafafa"))
-        painter.setPen(QPen(QColor("#c8c8c8"), 1.5))
+        painter.fillRect(rect, QColor("#f8fafc"))
+        painter.setPen(QPen(QColor("#dbe3ee"), 1.2))
         x0 = int(rect.left()) - int(rect.left()) % GRID
         y0 = int(rect.top()) - int(rect.top()) % GRID
         for x in range(x0, int(rect.right()) + 1, GRID):
@@ -74,7 +75,7 @@ class SimScene(QGraphicsScene):
         for w in circuit.wires:
             a = self.items_by_id[w.src[0]].ports[w.src[1]]
             b = self.items_by_id[w.dst[0]].ports[w.dst[1]]
-            wire = SimWire(a)
+            wire = SimWire(a, w.style, w.points)
             self.addItem(wire)
             wire.connect_to(b)
             self.sim_wires.append((wire, tuple(w.src)))

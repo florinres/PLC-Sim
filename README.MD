@@ -59,9 +59,18 @@ Când modifici circuitul în editor, apeși **F5** (Reîncarcă) în simulator.
 | Acțiune | Cum |
 |---|---|
 | Adaugi o componentă | Tragi din paletă pe canvas sau **dublu-click** pe ea în paletă (apare în centrul vizibil) |
+| Plasezi componentele | Componenta nouă este mutată automat în cea mai apropiată poziție liberă, cu spațiu între elemente |
+| Navighezi biblioteca | Folosești căutarea și grupurile expandabile; previzualizările sunt desenate cu același stil ca componentele din circuit |
 | Cauți în paletă | Scrii în câmpul de sus (ex. `timer`, `buton`, `motor`); se caută și după numele categoriei |
 | Muți | Tragi componenta; se aliniază automat la grilă |
 | Legi cu fir | Tragi de la un **port** (cerc portocaliu) la alt port, de la ieșire la intrare |
+| Alegi tipul firului | În bara „Fir" alegi normal, punctat, gros sau semnal; stilul se aplică firului nou sau firelor selectate |
+| Taie / copiezi / lipești | Folosești butoanele din bara „Editare" sau scurtăturile `Ctrl+X`, `Ctrl+C`, `Ctrl+V` |
+| Aliniezi componentele | Selectezi două sau mai multe componente și folosești butoanele din bara „Aliniere" |
+| Distribui componentele | Selectezi cel puțin trei componente și folosești „Distribuie orizontal"/„Distribuie vertical" |
+| Rutezi un fir | Dublu-click pe fir adaugă un punct; tragi punctul pentru a schimba traseul; `Del` elimină punctul selectat |
+| Navighezi circuitul mare | Folosești miniatura din colțul din dreapta-jos sau dai click în ea pentru a centra vizualizarea |
+| Validezi circuitul | Apeși „Validează circuitul" pentru porturi neconectate, șine lipsă, adrese duplicate și bucle |
 | Editezi adresa și parametrii | **Dublu-click** pe componentă (`I0.0`, `Q0.0`, `PT`, `PV`, `A`, `B` etc.) |
 | Ștergi | `Del` sau `Backspace` (firele componentei dispar odată cu ea) |
 | Selectezi mai multe | Tragi un dreptunghi pe zona liberă |

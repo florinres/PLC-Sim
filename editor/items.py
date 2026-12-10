@@ -3,10 +3,17 @@ from PySide6.QtGui import QBrush, QColor, QFont, QPainterPath, QPainterPathStrok
 from PySide6.QtWidgets import QGraphicsEllipseItem, QGraphicsItem, QGraphicsPathItem
 
 from core.library import COMPONENT_TYPES, GRID
+from core.model import WIRE_STYLES
 
 DARK = QColor("#222222")
 SEL = QColor("#1d4ed8")
 AL = Qt.AlignmentFlag
+WIRE_STYLE_LABELS = {
+    "solid": "Fir normal",
+    "dashed": "Fir punctat",
+    "thick": "Fir gros",
+    "signal": "Fir semnal",
+}
 
 
 class PortItem(QGraphicsEllipseItem):
@@ -134,6 +141,9 @@ class ComponentItem(QGraphicsItem):
 
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and self.scene():
+            scene = self.scene()
+            if hasattr(scene, "alignment_position"):
+                return scene.alignment_position(self, value)
             return QPointF(round(value.x() / GRID) * GRID, round(value.y() / GRID) * GRID)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
             for port in self.ports.values():
@@ -142,15 +152,104 @@ class ComponentItem(QGraphicsItem):
         return super().itemChange(change, value)
 
 
+class WireHandleItem(QGraphicsEllipseItem):
+    R = 5
+
+    def __init__(self, wire, index):
+        super().__init__(-self.R, -self.R, 2 * self.R, 2 * self.R, wire)
+        self.wire = wire
+        self.index = index
+        self.setBrush(QBrush(QColor("#ffffff")))
+        self.setPen(QPen(SEL, 2))
+        self.setZValue(3)
+        self.setFlags(
+            QGraphicsItem.GraphicsItemFlag.ItemIsMovable
+            | QGraphicsItem.GraphicsItemFlag.ItemIsSelectable
+            | QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges
+        )
+
+    def itemChange(self, change, value):
+        if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and self.scene():
+            point = QPointF(round(value.x() / GRID) * GRID, round(value.y() / GRID) * GRID)
+            return point
+        if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
+            self.wire.points[self.index] = (self.pos().x(), self.pos().y())
+            self.wire.update_path()
+        return super().itemChange(change, value)
+
+
 class WireItem(QGraphicsPathItem):
-    def __init__(self, src_port):
+    def __init__(self, src_port, style="solid", editable=True):
         super().__init__()
         self.src, self.dst = src_port, None
-        self._pen = QPen(DARK, 2)
-        self._pen_sel = QPen(SEL, 3)
-        self.setPen(self._pen)
+        self.style = "solid"
+        self.points = []
+        self.editable = editable
+        self.handles = []
+        self.set_style(style)
         self.setZValue(1)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable)
+
+    def _pen_for(self, color, selected=False):
+        width = 3 if self.style == "thick" else 2
+        if selected:
+            width += 1
+        pen = QPen(color, width)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        if self.style == "dashed":
+            pen.setStyle(Qt.PenStyle.DashLine)
+        elif self.style == "signal":
+            pen.setStyle(Qt.PenStyle.DashDotLine)
+        return pen
+
+    def set_style(self, style):
+        if style not in WIRE_STYLES:
+            raise ValueError(f"Tip de fir necunoscut: {style}")
+        self.style = style
+        self._pen = self._pen_for(DARK)
+        self._pen_sel = self._pen_for(SEL, selected=True)
+        self.setPen(self._pen_sel if self.isSelected() else self._pen)
+
+    def set_points(self, points):
+        self.points = [(float(x), float(y)) for x, y in points]
+        self._rebuild_handles()
+        self.update_path()
+
+    def _rebuild_handles(self):
+        for handle in self.handles:
+            self.scene().removeItem(handle) if self.scene() else None
+        self.handles = []
+        if not self.editable:
+            return
+        for index, (x, y) in enumerate(self.points):
+            handle = WireHandleItem(self, index)
+            handle.setPos(x, y)
+            handle.setVisible(self.isSelected())
+            self.handles.append(handle)
+
+    def insert_waypoint(self, pos):
+        points = [self.src.scenePos(), *[QPointF(x, y) for x, y in self.points],
+                  self.dst.scenePos() if self.dst else pos]
+        best_index, best_distance = 0, float("inf")
+        for index in range(len(points) - 1):
+            line = QLineF(points[index], points[index + 1])
+            distance = abs(line.dx() * (points[index].y() - pos.y())
+                          - (points[index].x() - pos.x()) * line.dy()) / max(line.length(), 1)
+            if distance < best_distance:
+                best_index, best_distance = index, distance
+        snapped = QPointF(round(pos.x() / GRID) * GRID, round(pos.y() / GRID) * GRID)
+        self.points.insert(best_index, (snapped.x(), snapped.y()))
+        self._rebuild_handles()
+        self.update_path()
+
+    def remove_waypoint(self, handle):
+        if handle not in self.handles:
+            return
+        index = self.handles.index(handle)
+        self.points.pop(index)
+        self._rebuild_handles()
+        self.update_path()
 
     def connect_to(self, dst_port):
         self.dst = dst_port
@@ -168,10 +267,9 @@ class WireItem(QGraphicsPathItem):
         p2 = self.dst.scenePos() if self.dst else end_pos
         if p2 is None:
             return
-        mid = (p1.x() + p2.x()) / 2
         path = QPainterPath(p1)
-        path.lineTo(mid, p1.y())
-        path.lineTo(mid, p2.y())
+        for x, y in self.points:
+            path.lineTo(x, y)
         path.lineTo(p2)
         self.setPath(path)
 
@@ -183,4 +281,6 @@ class WireItem(QGraphicsPathItem):
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
             self.setPen(self._pen_sel if value else self._pen)
+            for handle in self.handles:
+                handle.setVisible(bool(value))
         return super().itemChange(change, value)

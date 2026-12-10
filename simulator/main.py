@@ -5,15 +5,17 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtGui import QAction, QIcon, QKeySequence
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QLabel, QMainWindow,
-                               QMessageBox, QSpinBox, QTableWidget, QTableWidgetItem)
+                               QMessageBox, QSpinBox, QStyle, QTableWidget, QTableWidgetItem,
+                               QToolBar)
 
 from core.io import load_circuit
 from simulator.engine import Engine
 from simulator.view import SimScene, SimView
 
 CIRCUITS_DIR = Path(__file__).resolve().parents[1] / "circuits"
+ICON_PATH = Path(__file__).resolve().parents[1] / "editor" / "resources" / "icon.png"
 
 
 class SimWindow(QMainWindow):
@@ -27,14 +29,16 @@ class SimWindow(QMainWindow):
         self.scene.tag_pressed.connect(self.on_tag_pressed)
         self.scene.tag_released.connect(self.on_tag_released)
         self._latched, self._press_scan = set(), {}
-        self.setCentralWidget(SimView(self.scene))
+        self.view = SimView(self.scene)
+        self.setCentralWidget(self.view)
 
         self.table = QTableWidget(0, 2)
         self.table.setHorizontalHeaderLabels(["Variabilă", "Valoare"])
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.itemChanged.connect(self.on_cell_edited)
-        dock = QDockWidget("Variabile (dublu-click pe valoare = editează)", self)
+        dock = QDockWidget("Monitor variabile", self)
+        dock.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
         dock.setWidget(self.table)
         dock.setMinimumWidth(260)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -42,30 +46,45 @@ class SimWindow(QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.on_tick)
 
-        bar = self.addToolBar("Simulare")
-        self._action(bar, "Deschide", self.open, QKeySequence.StandardKey.Open)
-        self._action(bar, "Reîncarcă", self.reload, QKeySequence("F5"))
+        bar = QToolBar("Simulare", self)
+        bar.setMovable(False)
+        bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        bar.setObjectName("Simulare")
+        self.addToolBar(bar)
+        self._action(bar, "Deschide", self.open, QKeySequence.StandardKey.Open,
+                     icon=QStyle.StandardPixmap.SP_DirOpenIcon)
+        self._action(bar, "Reîncarcă", self.reload, QKeySequence("F5"),
+                     icon=QStyle.StandardPixmap.SP_BrowserReload)
         bar.addSeparator()
-        self.run_action = self._action(bar, "Pauză", None, QKeySequence("Space"), checkable=True)
+        self.run_action = self._action(bar, "Pauză", None, QKeySequence("Space"), checkable=True,
+                                       icon=QStyle.StandardPixmap.SP_MediaPause)
         self.run_action.toggled.connect(self.set_running)
-        self._action(bar, "Pas", self.step, QKeySequence("F10"))
-        self._action(bar, "Reset", self.reset, QKeySequence("F6"))
+        self._action(bar, "Pas", self.step, QKeySequence("F10"),
+                     icon=QStyle.StandardPixmap.SP_ArrowForward)
+        self._action(bar, "Reset", self.reset, QKeySequence("F6"),
+                     icon=QStyle.StandardPixmap.SP_BrowserReload)
         bar.addSeparator()
-        bar.addWidget(QLabel(" Interval scan (ms): "))
-        self.scan_ms = QSpinBox(); self.scan_ms.setRange(10, 1000); self.scan_ms.setValue(50)
+        bar.addWidget(QLabel("Interval scan"))
+        self.scan_ms = QSpinBox()
+        self.scan_ms.setSuffix(" ms")
+        self.scan_ms.setRange(10, 1000)
+        self.scan_ms.setValue(50)
         self.scan_ms.valueChanged.connect(lambda v: self.timer.isActive() and self.timer.setInterval(v))
         bar.addWidget(self.scan_ms)
-        bar.addWidget(QLabel("  Pas manual (ms): "))
-        self.step_ms = QSpinBox(); self.step_ms.setRange(1, 60000); self.step_ms.setValue(100)
+        bar.addWidget(QLabel("Pas manual"))
+        self.step_ms = QSpinBox()
+        self.step_ms.setSuffix(" ms")
+        self.step_ms.setRange(1, 60000)
+        self.step_ms.setValue(100)
         bar.addWidget(self.step_ms)
 
-        self.statusBar().showMessage("Deschide un circuit salvat din editor. Click pe un contact = comută intrarea.")
+        self.statusBar().showMessage("Deschide un circuit • Click pe contact pentru comutare")
         self.resize(1250, 700)
         if path:
             self.load(path)
 
-    def _action(self, bar, text, fn, key, checkable=False):
-        act = QAction(text, self)
+    def _action(self, bar, text, fn, key, checkable=False, icon=None):
+        act = QAction(self.style().standardIcon(icon) if icon else QIcon(), text, self)
         act.setShortcut(key)
         act.setCheckable(checkable)
         if fn:
@@ -101,6 +120,11 @@ class SimWindow(QMainWindow):
     # ---------- rulare ----------
     def set_running(self, on):
         self.run_action.setText("Pauză" if on else "Rulează")
+        self.run_action.setIcon(self.style().standardIcon(
+            QStyle.StandardPixmap.SP_MediaPause if on else QStyle.StandardPixmap.SP_MediaPlay))
+        self.statusBar().setProperty("running", on)
+        self.statusBar().style().unpolish(self.statusBar())
+        self.statusBar().style().polish(self.statusBar())
         if on and self.engine:
             self._last = time.monotonic()
             self.timer.start(self.scan_ms.value())
@@ -191,11 +215,70 @@ class SimWindow(QMainWindow):
             if cell is not None and cell.text() != text:
                 cell.setText(text)
         self._refreshing = False
-        self.statusBar().showMessage(f"Scan #{self.engine.scans}    t = {self.engine.time:.2f} s")
+        state = "RULEAZĂ" if self.run_action.isChecked() else "PAUZĂ"
+        self.statusBar().showMessage(
+            f"{state}   •   Scan #{self.engine.scans}   •   Timp simulat {self.engine.time:.2f} s")
 
 
 def main():
     app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    app.setStyleSheet("""
+        QMainWindow, QDockWidget { background: #eef2f7; }
+        QToolBar {
+            background: white;
+            border: 0;
+            border-bottom: 1px solid #dbe3ee;
+            padding: 6px 10px;
+            spacing: 8px;
+        }
+        QToolButton {
+            color: #1f2937;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            padding: 7px 10px;
+        }
+        QToolButton:hover { background: #e0efff; border-color: #bfdbfe; }
+        QToolButton:checked { background: #dcfce7; color: #166534; border-color: #86efac; }
+        QDockWidget::title {
+            background: #1e3a5f;
+            color: white;
+            padding: 9px;
+            font-weight: 600;
+        }
+        QSpinBox {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 5px;
+        }
+        QTableWidget {
+            background: white;
+            border: none;
+            gridline-color: #e2e8f0;
+            alternate-background-color: #f8fafc;
+        }
+        QTableWidget::item { padding: 6px; color: #334155; }
+        QTableWidget::item:selected { background: #dbeafe; color: #1e40af; }
+        QHeaderView::section {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            border-right: 1px solid #cbd5e1;
+            padding: 8px;
+            font-weight: 600;
+        }
+        QStatusBar {
+            background: white;
+            color: #475569;
+            border-top: 1px solid #dbe3ee;
+            padding: 5px;
+        }
+        QStatusBar[running="true"] { color: #166534; background: #f0fdf4; }
+    """)
+    if ICON_PATH.exists():
+        app.setWindowIcon(QIcon(str(ICON_PATH)))
     w = SimWindow(sys.argv[1] if len(sys.argv) > 1 else None)
     w.show()
     sys.exit(app.exec())

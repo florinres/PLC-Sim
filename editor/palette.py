@@ -7,20 +7,20 @@ from core.library import COMPONENT_TYPES
 from editor.items import ComponentItem
 
 ROLE = Qt.ItemDataRole.UserRole
-ICON = QSize(112, 52)
+ICON = QSize(128, 58)
 
 
 def make_icon(ctype):
     """Previzualizare desenată chiar cu codul de desen al componentei."""
     scene = QGraphicsScene()
-    item = ComponentItem("preview", ctype, "")
+    item = ComponentItem("preview", ctype, "", preview=True)
     scene.addItem(item)
     pix = QPixmap(ICON)
     pix.fill(QColor("#f8fafc"))
     p = QPainter(pix)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
     scene.render(p, QRectF(4, 4, ICON.width() - 8, ICON.height() - 8),
-                 QRectF(-8, -4, item.w + 16, item.h + 8), Qt.AspectRatioMode.KeepAspectRatio)
+                 QRectF(0, 0, item.w, item.h), Qt.AspectRatioMode.KeepAspectRatio)
     p.end()
     return QIcon(pix)
 
@@ -45,7 +45,7 @@ class Palette(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setMinimumWidth(330)
+        self.setMinimumWidth(360)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(10)
@@ -87,7 +87,7 @@ class Palette(QWidget):
             child.setIcon(0, make_icon(ctype))
             child.setData(0, ROLE, ctype)
             child.setToolTip(0, f"{spec['label']}  [{ctype}]")
-            child.setSizeHint(0, QSize(0, 58))
+            child.setSizeHint(0, QSize(0, 66))
         self.tree.expandAll()
         self.setStyleSheet("""
             Palette {

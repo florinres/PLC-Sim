@@ -87,3 +87,35 @@ SHR,SHR  deplasare biți la dreapta,Matematică,box,math,120,40,,SHR,,False,Fals
 AND_W,AND_W  și logic pe cuvânt (16 biți),Matematică,box,math,120,40,,AND_W,,False,False,,{OUT} := {IN1} & {IN2},and_w,EN:20,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""16#00FF"", ""OUT"": ""MW2""}"
 OR_W,OR_W  sau logic pe cuvânt (16 biți),Matematică,box,math,120,40,,OR_W,,False,False,,{OUT} := {IN1} | {IN2},or_w,EN:20,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""16#0001"", ""OUT"": ""MW2""}"
 CALL_FC,Apel funcție FC / bloc FB,Structură,box,call,120,40,,CALL,,False,True,FC1,{tag},,EN:20,ENO:20,"{""DB"": ""DB1""}"
+FLOW_NO,Senzor debit / flux (NO),Butoane / senzori,contact,no,60,40,,,sensor,False,True,I2.4,{tag},,in:20,out:20,
+FLOW_NC,Senzor debit / flux (NC),Butoane / senzori,contact,nc,60,40,/,,sensor,False,True,I2.5,{tag},,in:20,out:20,
+PHOTO_NO,Senzor fotoelectric (NO),Butoane / senzori,contact,no,60,40,,,sensor,False,True,I2.6,{tag},,in:20,out:20,
+PHOTO_NC,Senzor fotoelectric (NC),Butoane / senzori,contact,nc,60,40,/,,sensor,False,True,I2.7,{tag},,in:20,out:20,
+DOOR_NO,Contact ușă / capotă (NO),Butoane / senzori,contact,no,60,40,,,switch,False,True,I3.0,{tag},,in:20,out:20,
+DOOR_NC,Contact ușă / capotă (NC),Butoane / senzori,contact,nc,60,40,/,,switch,False,True,I3.1,{tag},,in:20,out:20,
+TEMP_NC,Termostat / senzor temp. (NC),Butoane / senzori,contact,nc,60,40,/,,sensor,False,True,I3.2,{tag},,in:20,out:20,
+PRESS_NC,Presostat / senzor presiune (NC),Butoane / senzori,contact,nc,60,40,/,,sensor,False,True,I3.3,{tag},,in:20,out:20,
+LEVEL_NC,Senzor de nivel / plutitor (NC),Butoane / senzori,contact,nc,60,40,/,,sensor,False,True,I3.4,{tag},,in:20,out:20,
+ENCODER_NO,Encoder / impuls (NO),Butoane / senzori,contact,no,60,40,,,sensor,False,True,I3.5,{tag},,in:20,out:20,
+FAN,Ventilator,Sarcini (ieșiri),load,coil,60,40,F,,,False,True,Q2.0,{tag},,in:20,out:20,
+SOLENOID,Solenoid,Sarcini (ieșiri),load,coil,60,40,S,,,False,True,Q2.1,{tag},,in:20,out:20,
+CONTACTOR,Contactor de putere,Sarcini (ieșiri),load,coil,60,40,K,,,False,True,Q2.2,{tag},,in:20,out:20,
+ALARM,Alarmă / claxon,Sarcini (ieșiri),load,coil,60,40,A,,,False,True,Q2.3,{tag},,in:20,out:20,
+MOTOR_REV,Motor reversibil,Sarcini (ieșiri),load,coil,60,40,M/R,,,False,True,Q2.4,{tag},,in:20,out:20,
+BRAKE,Frenare electromagnetică,Sarcini (ieșiri),load,coil,60,40,B,,,False,True,Q2.5,{tag},,in:20,out:20,
+LIGHT,Lumină industrială,Sarcini (ieșiri),load,coil,60,40,L,,,False,True,Q2.6,{tag},,in:20,out:20,
+PNEUMATIC_VALVE,Valvă pneumatică 5/2,Sarcini (ieșiri),load,coil,60,40,V5,,,False,True,Q2.7,{tag},,in:20,out:20,
+NAND3,Poartă NAND cu 3 intrări,Logică,box,nand,100,80,,NAND3,,False,False,,,,IN1:20;IN2:40;IN3:60,Q:40,
+NOR3,Poartă NOR cu 3 intrări,Logică,box,nor,100,80,,NOR3,,False,False,,,,IN1:20;IN2:40;IN3:60,Q:40,
+XNOR2,Poartă XNOR (intrări egale),Logică,box,xnor,100,60,,XNOR,,False,False,,,,IN1:20;IN2:40,Q:30,
+AND4,Poartă AND cu 4 intrări,Logică,box,and,100,100,,AND4,,False,False,,,,IN1:20;IN2:40;IN3:60;IN4:80,Q:50,
+OR4,Poartă OR cu 4 intrări,Logică,box,or,100,100,,OR4,,False,False,,,,IN1:20;IN2:40;IN3:60;IN4:80,Q:50,
+NAND4,Poartă NAND cu 4 intrări,Logică,box,nand,100,100,,NAND4,,False,False,,,,IN1:20;IN2:40;IN3:60;IN4:80,Q:50,
+SQRT,SQRT  OUT := √IN (radical),Matematică,box,math,120,40,,SQRT,,False,False,,{OUT} := SQRT({IN}),sqrt,EN:20,ENO:20,"{""IN"": ""MW0"", ""OUT"": ""MD0""}"
+POW,POW  OUT := IN1 ^ IN2 (putere),Matematică,box,math,120,40,,POW,,False,False,,{OUT} := {IN1} ^ {IN2},pow,EN:20,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""2"", ""OUT"": ""MD0""}"
+AVG,AVG  media aritmetică a 3 intrări,Matematică,box,math,120,60,,AVG,,False,False,,{OUT} := AVG(IN1;IN2;IN3),avg,EN:20;IN1:40,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""MW2"", ""IN3"": ""MW4"", ""OUT"": ""MD0""}"
+ROUND,ROUND  rotunjire la întreg,Matematică,box,math,120,40,,ROUND,,False,False,,{OUT} := ROUND({IN}),round,EN:20,ENO:20,"{""IN"": ""MD0"", ""OUT"": ""MW0""}"
+ADD3,ADD3  suma a 3 intrări,Matematică,box,math,120,60,,ADD3,,False,False,,{OUT} := IN1 + IN2 + IN3,add3,EN:20;IN1:40,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""MW2"", ""IN3"": ""MW4"", ""OUT"": ""MD0""}"
+MIN3,MIN3  minim din 3 intrări,Matematică,box,math,120,60,,MIN3,,False,False,,{OUT} := MIN(IN1;IN2;IN3),min3,EN:20;IN1:40,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""MW2"", ""IN3"": ""MW4"", ""OUT"": ""MD0""}"
+MAX3,MAX3  maxim din 3 intrări,Matematică,box,math,120,60,,MAX3,,False,False,,{OUT} := MAX(IN1;IN2;IN3),max3,EN:20;IN1:40,ENO:20,"{""IN1"": ""MW0"", ""IN2"": ""MW2"", ""IN3"": ""MW4"", ""OUT"": ""MD0""}"
+CLAMP,CLAMP  limitare între MIN și MAX,Matematică,box,math,120,40,,CLAMP,,False,False,,{OUT} := CLAMP({IN}),clamp,EN:20,ENO:20,"{""MIN"": ""0"", ""IN"": ""MW0"", ""MAX"": ""100"", ""OUT"": ""MW2""}"

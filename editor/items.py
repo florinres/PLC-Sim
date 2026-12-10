@@ -34,13 +34,14 @@ class PortItem(QGraphicsEllipseItem):
 
 
 class ComponentItem(QGraphicsItem):
-    def __init__(self, comp_id, ctype, tag="", params=None):
+    def __init__(self, comp_id, ctype, tag="", params=None, preview=False):
         super().__init__()
         self.spec = COMPONENT_TYPES[ctype]
         self.comp_id, self.ctype, self.tag = comp_id, ctype, tag
         self.params = {**self.spec["params"], **(params or {})}
         self.w, self.h = self.spec["w"], self.spec["h"]
         self.has_tag = self.spec["has_tag"]
+        self.preview = preview
         self.setFlags(
             QGraphicsItem.GraphicsItemFlag.ItemIsMovable
             | QGraphicsItem.GraphicsItemFlag.ItemIsSelectable
@@ -132,12 +133,13 @@ class ComponentItem(QGraphicsItem):
                 text(QRectF(w - 47, y - 8, 40, 16), name, 8, AL.AlignRight | AL.AlignVCenter)
             text(QRectF(30, 0, w - 60, h), self.spec["title"], 11)
 
-        label = self.label_text()
-        if label:
-            text(QRectF(-40, -24, w + 80, 20), label, 9, AL.AlignCenter | AL.AlignBottom)
-        status = self.status_text()
-        if status:
-            text(QRectF(-40, h + 2, w + 80, 16), status, 8, AL.AlignCenter | AL.AlignTop)
+        if not self.preview:
+            label = self.label_text()
+            if label:
+                text(QRectF(-40, -24, w + 80, 20), label, 9, AL.AlignCenter | AL.AlignBottom)
+            status = self.status_text()
+            if status:
+                text(QRectF(-40, h + 2, w + 80, 16), status, 8, AL.AlignCenter | AL.AlignTop)
 
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange and self.scene():

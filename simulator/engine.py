@@ -10,9 +10,16 @@ _TIME_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(ms|s|m|h|d)", re.I)
 _UNITS = {"ms": 0.001, "s": 1.0, "m": 60.0, "h": 3600.0, "d": 86400.0}
 
 CONTACT_LOGIC = ("no", "nc", "p", "n")
-COIL_LOGIC = ("coil", "coil_n", "set", "reset")
+COIL_LOGIC = ("coil", "coil_n", "set", "reset", "coil_p", "coil_n_trig", "toggle")
 _CMP = {"==": lambda a, b: a == b, "<>": lambda a, b: a != b, ">": lambda a, b: a > b,
         ">=": lambda a, b: a >= b, "<": lambda a, b: a < b, "<=": lambda a, b: a <= b}
+SUPPORTED_LOGIC = {
+    "", "rail_l", "rail_r", "junction", "no", "nc", "p", "n", "not", "coil", "coil_n", "set", "reset",
+    "coil_p", "coil_n_trig", "toggle", "sr", "rs", "ton", "tof", "tp", "tonr",
+    "ctu", "ctd", "ctud", "cmp", "math", "sel", "scale", "norm_x", "scale_x",
+    "convert", "and", "or", "xor", "nand", "nor", "xnor", "pwr_24v", "pwr_12v",
+    "pwr_5v", "pwr_3v3", "gnd", "ret", "call",
+}
 
 
 def _div(a, b):
@@ -22,7 +29,13 @@ def _div(a, b):
 
 
 _MATH = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b,
-         "/": _div, "move": lambda a, b: a}
+         "/": _div, "move": lambda a, b: a, "shl": lambda a, b: int(a) << int(b),
+         "shr": lambda a, b: int(a) >> int(b), "and_w": lambda a, b: int(a) & int(b),
+         "or_w": lambda a, b: int(a) | int(b)}
+
+
+def _clamp(value, low, high):
+    return min(max(value, low), high)
 
 
 def parse_time(text):
@@ -39,8 +52,14 @@ def parse_time(text):
 
 def _num(text):
     """Număr dacă textul e un literal numeric, altfel None."""
+    raw = str(text).strip()
+    base_match = re.fullmatch(r"(2|8|16)#([0-9a-f]+)", raw, flags=re.I)
+    if base_match:
+        return int(base_match.group(2), int(base_match.group(1)))
+    if re.fullmatch(r"0x[0-9a-f]+", raw, flags=re.I):
+        return int(raw, 16)
     try:
-        f = float(str(text).strip())
+        f = float(raw)
     except ValueError:
         return None
     return int(f) if f.is_integer() else f
@@ -122,14 +141,19 @@ class Engine:
             elif (lg in COIL_LOGIC or lg in ("sr", "rs")) and tag:
                 init.setdefault(tag, False)
                 driven.add(tag)
-            elif lg in ("ton", "tof", "tp") and tag:
+            elif lg in ("ton", "tof", "tp", "tonr") and tag:
                 init[f"{tag}.Q"], init[f"{tag}.ET"] = False, 0
                 driven |= {f"{tag}.Q", f"{tag}.ET"}
-            elif lg in ("ctu", "ctd") and tag:
+            elif lg in ("ctu", "ctd", "ctud") and tag:
                 init[f"{tag}.Q"], init[f"{tag}.CV"] = False, 0
                 driven |= {f"{tag}.Q", f"{tag}.CV"}
+                if lg == "ctud":
+                    init[f"{tag}.QU"], init[f"{tag}.QD"] = False, False
+                    driven |= {f"{tag}.QU", f"{tag}.QD"}
         for c in self.comps.values():
-            if COMPONENT_TYPES[c.type]["logic"] in ("cmp", "math"):
+            if COMPONENT_TYPES[c.type]["logic"] in (
+                "cmp", "math", "sel", "scale", "norm_x", "scale_x", "convert"
+            ):
                 for k, v in c.params.items():
                     v = str(v).strip()
                     if v and _num(v) is None:
@@ -193,9 +217,16 @@ class Engine:
         power = lambda port="in": self._power(cid, port, sig)
         out = act = False
 
+        if lg not in SUPPORTED_LOGIC:
+            raise ValueError(f"Logică de componentă necunoscută: {lg} ({c.type})")
+
         if lg == "rail_l":
             out = act = True
         elif lg == "rail_r":
+            act = power()
+        elif lg in ("pwr_24v", "pwr_12v", "pwr_5v", "pwr_3v3"):
+            out = act = True
+        elif lg == "gnd":
             act = power()
         elif lg == "junction":
             out = act = power()
@@ -218,7 +249,27 @@ class Engine:
                     self.vars[tag] = True
                 elif lg == "reset" and p:
                     self.vars[tag] = False
-            out = act = p
+                elif lg == "coil_p":
+                    prev = self.state.get(cid, False)
+                    self.vars[tag] = p and not prev
+                    self.state[cid] = p
+                elif lg == "coil_n_trig":
+                    prev = self.state.get(cid, False)
+                    self.vars[tag] = prev and not p
+                    self.state[cid] = p
+                elif lg == "toggle":
+                    prev = self.state.get(cid, False)
+                    if power("R"):
+                        self.vars[tag] = False
+                    elif p and not prev:
+                        self.vars[tag] = not bool(self.vars.get(tag, False))
+                    self.state[cid] = p
+            if lg in ("coil_p", "coil_n_trig"):
+                out = act = bool(self.vars.get(tag, False))
+            elif lg == "toggle":
+                out = act = bool(self.vars.get(tag, False))
+            else:
+                out = act = p
         elif lg in ("sr", "rs"):
             q = bool(self.vars.get(tag, False)) if tag else self.state.get(cid, False)
             if lg == "sr":   # set dominant
@@ -230,10 +281,16 @@ class Engine:
             else:
                 self.state[cid] = q
             out = act = q
-        elif lg in ("ton", "tof", "tp"):
+        elif lg in ("ton", "tof", "tp", "tonr"):
             st = self.state.setdefault(cid, {"et": 0.0, "q": False, "prev": False})
             pt, p = parse_time(params.get("PT", "0")), power("IN")
-            if lg == "ton":
+            if lg == "tonr":
+                if power("R"):
+                    st["et"], st["q"] = 0.0, False
+                elif p:
+                    st["et"] = min(st["et"] + dt, pt)
+                    st["q"] = st["et"] >= pt
+            elif lg == "ton":
                 if p:
                     st["et"] = min(st["et"] + dt, pt)
                     st["q"] = st["et"] >= pt
@@ -281,25 +338,133 @@ class Engine:
             out = act = st["cv"] <= 0
             if tag:
                 self.vars[f"{tag}.Q"], self.vars[f"{tag}.CV"] = out, st["cv"]
+        elif lg == "ctud":
+            st = self.state.setdefault(cid, {"cv": 0, "prev_up": False, "prev_down": False})
+            cu, cd = power("CU"), power("CD")
+            if power("R"):
+                st["cv"] = 0
+            elif power("LD"):
+                st["cv"] = self._operand(params.get("PV", "0"))
+            else:
+                if cu and not st["prev_up"]:
+                    st["cv"] = min(st["cv"] + 1, 32767)
+                if cd and not st["prev_down"]:
+                    st["cv"] = max(st["cv"] - 1, -32768)
+            st["prev_up"], st["prev_down"] = cu, cd
+            pv = self._operand(params.get("PV", "0"))
+            qu, qd = st["cv"] >= pv, st["cv"] <= 0
+            out = act = qu or qd
+            if tag:
+                self.vars[f"{tag}.Q"] = out
+                self.vars[f"{tag}.CV"] = st["cv"]
+                self.vars[f"{tag}.QU"], self.vars[f"{tag}.QD"] = qu, qd
         elif lg == "cmp":
-            a, b = self._operand(params.get("A", "0")), self._operand(params.get("B", "0"))
-            out = act = power("IN") and _CMP[spec["op"]](a, b)
+            if spec["op"] in ("in_range", "out_range"):
+                value = self._operand(params.get("VAL", params.get("IN", "0")))
+                low, high = self._operand(params.get("MIN", "0")), self._operand(params.get("MAX", "0"))
+                inside = low <= value <= high
+                result = inside if spec["op"] == "in_range" else not inside
+            else:
+                a, b = self._operand(params.get("A", "0")), self._operand(params.get("B", "0"))
+                result = _CMP[spec["op"]](a, b)
+            out = act = power("IN") and result
         elif lg == "math":
             out = act = power("EN")
             if out:
-                a = self._operand(params.get("IN1", params.get("IN", "0")))
+                op = spec["op"]
+                a = self._operand(params.get("IN1", params.get("IN", params.get("OUT", "0"))))
                 b = self._operand(params.get("IN2", "0"))
                 try:
-                    res = _MATH[spec["op"]](a, b)
-                except ZeroDivisionError:
+                    if op == "mod":
+                        res = int(a) % int(b)
+                    elif op == "inc":
+                        res = a + 1
+                    elif op == "dec":
+                        res = a - 1
+                    elif op == "abs":
+                        res = abs(a)
+                    elif op == "min":
+                        res = min(a, b)
+                    elif op == "max":
+                        res = max(a, b)
+                    elif op in ("limit", "clamp"):
+                        res = _clamp(a, self._operand(params.get("MIN", "0")),
+                                     self._operand(params.get("MAX", "0")))
+                    elif op == "sqrt":
+                        if a < 0:
+                            raise ValueError("Radical negativ")
+                        res = a ** 0.5
+                    elif op == "pow":
+                        res = a ** b
+                    elif op == "round":
+                        res = round(a)
+                    elif op == "avg":
+                        values = [self._operand(params.get(f"IN{index}", "0")) for index in range(1, 4)]
+                        res = sum(values) / len(values)
+                    elif op == "add3":
+                        res = sum(self._operand(params.get(f"IN{index}", "0")) for index in range(1, 4))
+                    elif op == "min3":
+                        res = min(self._operand(params.get(f"IN{index}", "0")) for index in range(1, 4))
+                    elif op == "max3":
+                        res = max(self._operand(params.get(f"IN{index}", "0")) for index in range(1, 4))
+                    elif op in _MATH:
+                        res = _MATH[op](a, b)
+                    else:
+                        raise ValueError(f"Operație matematică necunoscută: {op}")
+                except (ZeroDivisionError, OverflowError, TypeError, ValueError):
                     out = act = False
                 else:
                     dest = str(params.get("OUT", "")).strip()
                     if dest and _num(dest) is None:
                         self.vars[dest] = round(res, 6) if isinstance(res, float) else res
-        elif lg in ("and", "or", "xor"):
-            p1, p2 = power("IN1"), power("IN2")
-            out = act = {"and": p1 and p2, "or": p1 or p2, "xor": p1 != p2}[lg]
+        elif lg == "sel":
+            out = act = power("EN")
+            if out:
+                selected = self._operand(params.get("IN1" if power("G") else "IN0", "0"))
+                dest = str(params.get("OUT", "")).strip()
+                if dest and _num(dest) is None:
+                    self.vars[dest] = selected
+        elif lg in ("scale", "norm_x", "scale_x"):
+            out = act = power("EN")
+            if out:
+                value = self._operand(params.get("IN", "0"))
+                low, high = self._operand(params.get("MIN", "0")), self._operand(params.get("MAX", "0"))
+                if lg == "scale":
+                    res = low + (value / 27648) * (high - low)
+                elif lg == "norm_x":
+                    res = (value - low) / (high - low) if high != low else 0
+                else:
+                    res = low + value * (high - low)
+                dest = str(params.get("OUT", "")).strip()
+                if dest and _num(dest) is None:
+                    self.vars[dest] = round(res, 6)
+        elif lg == "convert":
+            out = act = power("EN")
+            if out:
+                value = self._operand(params.get("IN", "0"))
+                res = int(value) if isinstance(value, int) else float(value)
+                dest = str(params.get("OUT", "")).strip()
+                if dest and _num(dest) is None:
+                    self.vars[dest] = res
+        elif lg in ("and", "or", "xor", "nand", "nor", "xnor"):
+            input_names = [name for name, _ in spec["inputs"] if name.startswith("IN")]
+            values = [power(name) for name in input_names]
+            if len(values) == 2:
+                p1, p2 = values
+                result = {"and": p1 and p2, "or": p1 or p2, "xor": p1 != p2,
+                          "nand": not (p1 and p2), "nor": not (p1 or p2),
+                          "xnor": p1 == p2}[lg]
+            else:
+                result = {"and": all(values), "or": any(values), "xor": sum(values) % 2 == 1,
+                          "nand": not all(values), "nor": not any(values),
+                          "xnor": sum(values) % 2 == 0}[lg]
+            out = act = result
+        elif lg == "ret":
+            out = act = False
+        elif lg == "call":
+            out = act = power("EN")
+        elif lg == "":
+            out = act = False
 
         for name, _ in spec["outputs"]:
             sig[(cid, name)] = bool(out)
@@ -312,11 +477,15 @@ class Engine:
         if lg in CONTACT_LOGIC + COIL_LOGIC + ("sr", "rs"):
             return "1" if self.vars.get(tag) else "0"
         st = self.state.get(cid)
-        if lg in ("ton", "tof", "tp") and st:
+        if lg in ("ton", "tof", "tp", "tonr") and st:
             return f"ET {int(st['et'] * 1000)} ms"
-        if lg in ("ctu", "ctd") and st:
+        if lg in ("ctu", "ctd", "ctud") and st:
             return f"CV {st['cv']}"
-        if lg == "math":
+        if lg in ("math", "sel", "scale", "norm_x", "scale_x", "convert"):
             dest = str(c.params.get("OUT", "")).strip()
             return f"= {self.vars[dest]}" if dest in self.vars else ""
+        if lg == "cmp":
+            return "1" if self.active.get(cid) else "0"
+        if lg in ("and", "or", "xor", "nand", "nor", "xnor"):
+            return "1" if self.active.get(cid) else "0"
         return ""

@@ -139,14 +139,20 @@ Simulatorul rulează **scan-uri** ca un PLC: rungurile se evaluează de sus în 
 |---|---|
 | **Structură** | Șină stângă, șină dreaptă, nod (ramificare/SAU), comentariu |
 | **Contacte** | NO, NC, front pozitiv (P), front negativ (N), NOT (inversează fluxul) |
-| **Butoane / senzori** | Buton NO (momentan), buton NC (momentan), oprire de urgență (NC), limitator NO/NC, senzor de proximitate |
+| **Butoane / senzori** | Buton NO/NC, oprire de urgență, limitator, proximitate, debit, fotoelectric, ușă/capotă, temperatură, presiune, nivel, encoder |
 | **Bobine** | Bobină, bobină negată, SET, RESET |
-| **Sarcini (ieșiri)** | Bec, motor, sirenă, electroventil |
-| **Bistabile** | SR (set dominant), RS (reset dominant) |
-| **Timere / contoare** | TON, TOF, TP, CTU, CTD |
+| **Bobine speciale** | Bobină pe front pozitiv/negativ, bistabil T |
+| **Sarcini (ieșiri)** | Bec, motor, motor reversibil, sirenă, electroventil, ventilator, solenoid, contactor, alarmă, frână, lumină industrială, valvă pneumatică |
+| **Bistabile** | SR (set dominant), RS (reset dominant), T |
+| **Timere / contoare** | TON, TOF, TP, TONR, CTU, CTD, CTUD |
 | **Comparatoare** | `==`, `<>`, `>`, `>=`, `<`, `<=` |
-| **Matematică** | ADD, SUB, MUL, DIV, MOVE (cu EN/ENO) |
-| **Logică** | AND, OR, XOR |
+| **Comparatoare avansate** | IN_RANGE, OUT_RANGE |
+| **Matematică** | ADD, SUB, MUL, DIV, MOD, INC, DEC, ABS, MIN, MAX, LIMIT, MOVE, SEL, SCALE, NORM_X, SCALE_X, CONVERT, SHL, SHR, operații pe cuvânt, SQRT, POW, AVG, ROUND, ADD3, MIN3, MAX3, CLAMP |
+| **Logică** | AND/OR/XOR, NAND/NOR/XNOR, variante cu 3 și 4 intrări |
+| **Alimentare / structură** | Surse +24V, +12V, +5V, +3.3V, GND, șine, nod, comentariu, network, apel FC și RET |
+
+Biblioteca conține în prezent **121 de componente**. Definițiile sunt generate din
+[`core/library/component_types.csv`](core/library/component_types.csv), iar paleta le afișează automat.
 
 ### Note despre comportament
 
@@ -154,7 +160,12 @@ Simulatorul rulează **scan-uri** ca un PLC: rungurile se evaluează de sus în 
 - **Contactele P/N** detectează frontul variabilei și produc un impuls de **un singur scan**.
 - **TON** întârzie anclanșarea, **TOF** întârzie declanșarea, **TP** dă un impuls de durată fixă pornit de frontul pozitiv.
 - **CTU** numără frontul pozitiv de pe `CU` (`R` resetează). **CTD** scade la fiecare front pe `CD` (`LD` încarcă `PV`), iar `Q` e activ când valoarea ajunge la 0 sau sub.
+- **CTUD** numără atât în sus, cât și în jos; `QU` indică atingerea limitei superioare, iar `QD` indică valoarea 0 sau mai mică.
+- **TONR** păstrează timpul acumulat până la reset; `R` îl anulează.
+- **IN_RANGE** și **OUT_RANGE** verifică o valoare față de limitele `MIN` și `MAX`.
 - **Blocurile matematice** se execută doar cât `EN` e activ. `DIV` cu numere întregi trunchiază spre zero, iar împărțirea la zero lasă `ENO` pe 0 și nu scrie rezultatul.
+- **SQRT** cu argument negativ lasă `ENO` pe 0 și nu scrie rezultatul; `SCALE` transformă 0..27648 în intervalul `MIN..MAX`.
+- Porțile cu 3/4 intrări folosesc toate porturile `IN1`…`INn`; XNOR este activ când numărul intrărilor active este par.
 - Bobinele își scriu variabila în ordinea programului. Un contact situat înaintea bobinei, în același rung, vede valoarea din scan-ul anterior, ca pe un PLC real (de aici funcționează automenținerea).
 
 ## Formatul fișierului
@@ -179,7 +190,7 @@ Circuitele sunt JSON simplu, citit atât de editor, cât și de simulator:
 }
 ```
 
-- `type` trebuie să existe în `core/library.py`.
+- `type` trebuie să existe în biblioteca generată din `core/library/component_types.csv`.
 - `tag` este adresa variabilei (`I`, `Q`, `M`, `T`, `C` etc.).
 - `params` conține parametrii specifici (`PT`, `PV`, `A`, `B`, `IN1`, `IN2`, `OUT`, `TEXT`).
 - Un fir merge de la o **ieșire** la o **intrare**: `from: [id, port_ieșire]`, `to: [id, port_intrare]`.
@@ -191,7 +202,8 @@ circuit_tool/
 ├── requirements.txt
 ├── README.md
 ├── core/                  # partea comună, fără UI
-│   ├── library.py         # definițiile tuturor componentelor
+│   ├── library.py         # încărcarea definițiilor componentelor
+│   ├── library/           # CSV-ul sursă și JSON-ul generat
 │   ├── model.py           # Component, Wire, Circuit (dataclass-uri)
 │   └── io.py              # salvare / încărcare JSON
 ├── editor/                # aplicația 1
@@ -210,10 +222,11 @@ Fiecare folder cu cod (`core/`, `editor/`, `simulator/`) trebuie să conțină u
 
 ## Cum adaugi o componentă nouă
 
-1. **`core/library.py`**: adaugi o intrare în `COMPONENT_TYPES` cu `_spec(...)`:
+1. **`core/library/component_types.csv`**: adaugi un rând cu tipul, grupa, desenul, logica, dimensiunea,
+   adresa implicită, porturile și parametrii. `core/library.py` generează automat `components.json`.
    - `kind` stabilește cum se desenează (`contact`, `coil`, `load`, `box`, `rail`, `junction`, `note`).
    - `logic` stabilește ce face în simulator.
-   - Porturile sunt `(nume, y)`, cu `y` multiplu de 20.
+   - Porturile sunt `nume:y`, cu `y` multiplu de 20.
 2. **`editor/items.py`**: dacă ai nevoie de un simbol nou, adaugi o ramură în `paint`.
 3. **`simulator/engine.py`**: dacă folosești o valoare nouă pentru `logic`, adaugi o ramură în `_eval` (și, dacă e cazul, în `_discover` și `status_text`).
 
@@ -229,7 +242,7 @@ Paleta, salvarea și clipboard-ul preiau componenta automat.
 ## Planuri
 
 - [ ] Generator de cod **LAD pentru TIA Portal** (export XML SimaticML sau automatizare prin TIA Openness)
-- [ ] Mai multe componente (CTUD, RTO, conversii de tip)
+- [x] Bibliotecă extinsă pentru automate, senzori, logică, timere, contoare și operații matematice
 - [ ] Validare circuit (intrări nelegate, bobine fără șină, adrese duplicate)
 - [ ] Teste automate pentru motorul de simulare
 

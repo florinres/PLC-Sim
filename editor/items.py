@@ -103,7 +103,7 @@ class ComponentItem(QGraphicsItem):
                 line(cx - 6, cy + 12, cx + 6, cy - 12)
             elif mark:
                 text(QRectF(cx - 8, cy - 14, 16, 28), mark, 8)
-        elif kind == "coil":
+        elif kind in ("coil", "load"):
             line(0, cy, cx - 12, cy); line(cx + 12, cy, w, cy)
             p.drawArc(QRectF(cx - 16, cy - 14, 12, 28), 90 * 16, 180 * 16)
             p.drawArc(QRectF(cx + 4, cy - 14, 12, 28), 270 * 16, 180 * 16)
@@ -111,6 +111,12 @@ class ComponentItem(QGraphicsItem):
                 line(cx - 6, cy + 12, cx + 6, cy - 12)
             elif mark:
                 text(QRectF(cx - 12, cy - 14, 24, 28), mark, 8)
+        elif kind == "note":
+            p.setPen(QPen(col, 1.5, Qt.PenStyle.DashLine))
+            p.drawRect(QRectF(0, 0, w, h))
+            p.setPen(pen)
+            txt = self.params.get("TITLE") or self.params.get("TEXT", "Comentariu")
+            text(QRectF(6, 4, w - 12, h - 8), txt, 9)
         elif kind == "box":
             p.drawRect(QRectF(0, 0, w, h))
             for name, y in self.spec["inputs"]:

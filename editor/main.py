@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDockWidget, QFileDialog
                                QMainWindow, QMessageBox, QStyle, QToolBar)
 
 from core.io import load_circuit, save_circuit
+from core.simaticml import SimaticMLExportError, generate_simaticml
 from editor.canvas import CircuitScene, CircuitView
 from editor.items import WIRE_STYLE_LABELS, WireItem
 from editor.palette import Palette
@@ -35,6 +36,10 @@ class MainWindow(QMainWindow):
             ("Deschide", QKeySequence.StandardKey.Open, self.open, QStyle.StandardPixmap.SP_DirOpenIcon),
             ("Salvează", QKeySequence.StandardKey.Save, self.save, QStyle.StandardPixmap.SP_DialogSaveButton),
             ("Salvează ca...", QKeySequence.StandardKey.SaveAs, self.save_as,
+             QStyle.StandardPixmap.SP_DialogSaveButton),
+        ])
+        self._create_toolbar("Export", [
+            ("Exportă SimaticML V18", QKeySequence(), self.export_simaticml,
              QStyle.StandardPixmap.SP_DialogSaveButton),
         ])
         self._create_toolbar("Editare", [
@@ -198,6 +203,29 @@ class MainWindow(QMainWindow):
             self.path = Path(fn)
             self._update_title()
             self.save()
+
+    def export_simaticml(self):
+        fn, _ = QFileDialog.getSaveFileName(
+            self, "Exportă SimaticML V18", str(CIRCUITS_DIR / "PLC_Sim.xml"),
+            "SimaticML XML (*.xml)",
+        )
+        if not fn:
+            return
+
+        path = Path(fn)
+        if not path.suffix:
+            path = path.with_suffix(".xml")
+        try:
+            xml = generate_simaticml(self.scene.to_circuit())
+        except SimaticMLExportError as ex:
+            QMessageBox.warning(self, "Export SimaticML", str(ex))
+            return
+        try:
+            path.write_text(xml, encoding="utf-8")
+        except OSError as ex:
+            QMessageBox.critical(self, "Eroare la export", str(ex))
+            return
+        QMessageBox.information(self, "Export SimaticML", f"Blocul a fost exportat în:\n{path}")
 
 
 def main():

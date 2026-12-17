@@ -489,3 +489,50 @@ class Engine:
         if lg in ("and", "or", "xor", "nand", "nor", "xnor"):
             return "1" if self.active.get(cid) else "0"
         return ""
+
+    def trace_text(self, cid):
+        """Describe the current component state and the signals on its ports."""
+        c = self.comps[cid]
+        spec = COMPONENT_TYPES[c.type]
+        lines = [spec["label"], f"ID: {cid}",
+                 f"Stare: {'activă' if self.active.get(cid, False) else 'inactivă'}"]
+
+        tag = c.tag.strip()
+        if tag:
+            related_vars = [
+                name for name in sorted(self.vars)
+                if name == tag or name.startswith(f"{tag}.")
+            ]
+            if related_vars:
+                values = ", ".join(
+                    f"{name}={int(self.vars[name]) if isinstance(self.vars[name], bool) else self.vars[name]}"
+                    for name in related_vars
+                )
+                lines.append(f"Variabile: {values}")
+
+        if spec["inputs"]:
+            lines.append("Intrări:")
+            for port, _ in spec["inputs"]:
+                sources = self.incoming.get((cid, port), ())
+                source_values = [
+                    (source, bool(self.signals.get(source, False)))
+                    for source in sources
+                ]
+                value = any(signal for _, signal in source_values)
+                details = ", ".join(
+                    f"{source[0]}.{source[1]}={int(signal)}"
+                    for source, signal in source_values
+                ) or "neconectat"
+                lines.append(f"  {port}={int(value)} ({details})")
+
+        if spec["outputs"]:
+            lines.append("Ieșiri:")
+            lines.extend(
+                f"  {port}={int(self.signals.get((cid, port), False))}"
+                for port, _ in spec["outputs"]
+            )
+
+        detail = self.status_text(cid)
+        if detail:
+            lines.append(f"Detaliu: {detail}")
+        return "\n".join(lines)

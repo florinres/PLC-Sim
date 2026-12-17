@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFormLay
 
 from core.library import COMPONENT_TYPES, GRID
 from core.model import Circuit, Component, Wire, WIRE_STYLES
+from core.validation import duplicate_output_tags
 from editor.items import ComponentItem, PortItem, WireHandleItem, WireItem
 
 
@@ -389,15 +390,9 @@ class CircuitScene(QGraphicsScene):
         components = self.components()
         by_id = {item.comp_id: item for item in components}
 
-        tags = {}
-        for item in components:
-            tag = item.tag.strip()
-            if tag:
-                tags.setdefault(tag, []).append(item)
-        for tag, items in tags.items():
-            if len(items) > 1:
-                ids = ", ".join(item.comp_id for item in items)
-                issues.append(("error", f"Adresă duplicată „{tag}” în: {ids}"))
+        for tag, component_ids in duplicate_output_tags(self.to_circuit()).items():
+            ids = ", ".join(component_ids)
+            issues.append(("error", f"Adresă de ieșire duplicată „{tag}” în: {ids}"))
 
         for item in components:
             for port in item.ports.values():

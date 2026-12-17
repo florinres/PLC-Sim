@@ -70,7 +70,7 @@ Când modifici circuitul în editor, apeși **F5** (Reîncarcă) în simulator.
 | Distribui componentele | Selectezi cel puțin trei componente și folosești „Distribuie orizontal"/„Distribuie vertical" |
 | Rutezi un fir | Dublu-click pe fir adaugă un punct; tragi punctul pentru a schimba traseul; `Del` elimină punctul selectat |
 | Navighezi circuitul mare | Folosești miniatura din colțul din dreapta-jos sau dai click în ea pentru a centra vizualizarea |
-| Validezi circuitul | Apeși „Validează circuitul" pentru porturi neconectate, șine lipsă, adrese duplicate și bucle |
+| Validezi circuitul | Apeși „Validează circuitul" pentru porturi neconectate, șine lipsă, adrese de ieșire duplicate și bucle |
 | Editezi adresa și parametrii | **Dublu-click** pe componentă (`I0.0`, `Q0.0`, `PT`, `PV`, `A`, `B` etc.) |
 | Ștergi | `Del` sau `Backspace` (firele componentei dispar odată cu ea) |
 | Selectezi mai multe | Tragi un dreptunghi pe zona liberă |
@@ -127,11 +127,38 @@ Simulatorul rulează **scan-uri** ca un PLC: rungurile se evaluează de sus în 
 - **Click pe un contact** comută variabila lui. Variabilele comandate de o bobină, timer sau contor nu se pot comuta.
 - **Butoanele momentane** (Buton NO/NC) rămân active cât ții mouse-ul apăsat. În pauză se comportă ca un comutator, ca să poți face `Pas` cu ele active.
 - **Tabelul de variabile** (dreapta) afișează toate variabilele. Intrările și valorile numerice (ex. `MW10`) se pot edita cu dublu-click. Valorile acceptate: `0`/`1`, `true`/`false`, numere.
+- **Debugging la hover**: treci cu mouse-ul peste o componentă pentru a vedea starea, valorile variabilelor și semnalele fiecărui port conectat.
 - Timerele expun `T1.Q` și `T1.ET` (în ms). Contoarele expun `C1.Q` și `C1.CV`. Le poți folosi ca adrese la contacte sau ca operanzi la comparatoare.
 
 ### Formatul timpului (parametrul `PT`)
 
 `T#5s`, `T#500ms`, `T#1m30s`, `T#2s500ms`, `T#1h`. Un număr simplu este interpretat ca **milisecunde**.
+
+### Export SimaticML pentru TIA Portal V18
+
+Din bara **Export**, alege „Exportă SimaticML V18”. Se generează un bloc **FC LAD** cu câte un network pentru fiecare rung conectat.
+
+Exportul inițial acceptă contacte **NO/NC**, bobine normale și bobine **SET/RESET**, inclusiv conexiuni în serie și ramuri paralele. Componentele neacceptate (de exemplu timere, contoare și blocuri matematice) opresc exportul și sunt enumerate în mesajul de eroare.
+
+Tag-urile devin pini ai interfeței FC, nu adrese hardware mapate automat. De exemplu, `I0.0` devine pinul `I0_0`; la apelarea blocului în TIA Portal, conectează pinii la tag-urile/adresele PLC dorite. Generatorul nu creează tabelul de tag-uri și nu poate verifica importul sau compilarea fără TIA Portal V18.
+
+#### Import în TIA Portal V18 prin Openness
+
+XML-ul SimaticML nu se importă din dialogul „Add new block”. Pentru import este necesar TIA Portal Openness V18 și un proiect deschis:
+
+1. Verifică dacă utilizatorul Windows este în grupul **Siemens TIA Openness** și redeschide sesiunea Windows după adăugare.
+2. Instalează dependența opțională în mediul virtual: `.\.venv\Scripts\python.exe -m pip install -r requirements-tia-openness.txt`.
+3. Deschide TIA Portal V18 și proiectul țintă. Scriptul nu creează și nu selectează automat un proiect nou.
+4. Din rădăcina proiectului rulează, înlocuind numele proiectului și calea XML dacă diferă:
+
+   ```powershell
+   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py circuits\PLC_Sim.xml --project Test_George --plc PLC_1
+   ```
+
+5. La prima conectare, confirmă promptul de securitate Openness afișat de TIA dacă ai inițiat importul.
+6. Deschide blocul importat în TIA și compilează-l. Importul nu descarcă programul pe CPU și nu creează tabelul de tag-uri.
+
+Implicit, scriptul refuză să înlocuiască un bloc cu același nume; folosește `--overwrite` numai dacă dorești explicit înlocuirea. Pentru instalări într-o locație diferită, specifică `--tia-dir "C:\Program Files\Siemens\Automation\Portal V18"`. Importul efectiv trebuie validat în instalarea TIA Portal V18 folosită de utilizator.
 
 ## Componente disponibile
 
@@ -242,9 +269,10 @@ Paleta, salvarea și clipboard-ul preiau componenta automat.
 ## Planuri
 
 - [ ] Generator de cod **LAD pentru TIA Portal** (export XML SimaticML sau automatizare prin TIA Openness)
+- [x] Export SimaticML V18 pentru contacte NO/NC, bobine și rețele serie/paralel
 - [x] Bibliotecă extinsă pentru automate, senzori, logică, timere, contoare și operații matematice
-- [ ] Validare circuit (intrări nelegate, bobine fără șină, adrese duplicate)
-- [ ] Teste automate pentru motorul de simulare
+- [x] Validare circuit (intrări nelegate, șine lipsă, adrese de ieșire duplicate și bucle)
+- [x] Teste automate pentru motorul de simulare și validarea adreselor de ieșire
 
 ## Licență
 

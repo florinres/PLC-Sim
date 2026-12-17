@@ -1,0 +1,78 @@
+{
+  "components": [
+    {
+      "id": "rail_left",
+      "type": "RAIL_L",
+      "x": 40,
+      "y": 60,
+      "tag": "",
+      "params": {}
+    },
+    {
+      "id": "start",
+      "type": "NO",
+      "x": 120,
+      "y": 100,
+      "tag": "I0.0",
+      "params": {}
+    },
+    {
+      "id": "hold",
+      "type": "NO",
+      "x": 120,
+      "y": 200,
+      "tag": "Q0.0",
+      "params": {}
+    },
+    {
+      "id": "stop",
+      "type": "NO",
+      "x": 280,
+      "y": 140,
+      "tag": "I0.1",
+      "params": {}
+    },
+    {
+      "id": "motor",
+      "type": "COIL",
+      "x": 400,
+      "y": 140,
+      "tag": "Q0.0",
+      "params": {}
+    },
+    {
+      "id": "rail_right",
+      "type": "RAIL_R",
+      "x": 520,
+      "y": 100,
+      "tag": "",
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "from": ["rail_left", "out"],
+      "to": ["start", "in"]
+    },
+    {
+      "from": ["rail_left", "out"],
+      "to": ["hold", "in"]
+    },
+    {
+      "from": ["start", "out"],
+      "to": ["stop", "in"]
+    },
+    {
+      "from": ["hold", "out"],
+      "to": ["stop", "in"]
+    },
+    {
+      "from": ["stop", "out"],
+      "to": ["motor", "in"]
+    },
+    {
+      "from": ["motor", "out"],
+      "to": ["rail_right", "in"]
+    }
+  ]
+}

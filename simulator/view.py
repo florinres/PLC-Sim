@@ -86,6 +86,7 @@ class SimScene(QGraphicsScene):
             wire.set_energized(engine.signals.get(key, False))
         for cid, item in self.items_by_id.items():
             item.set_state(engine.active.get(cid, False), engine.status_text(cid))
+            item.setToolTip(engine.trace_text(cid))
 
     def mousePressEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton:

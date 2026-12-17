@@ -145,5 +145,32 @@ class AdvancedLogicTests(unittest.TestCase):
         self.assertEqual(0x1235, engine.vars["MW4"])
 
 
+class TraceTests(unittest.TestCase):
+    def test_trace_reports_current_input_and_output_signals(self):
+        circuit = Circuit(
+            components=[
+                component("power", "PWR_24V"),
+                component("contact", "NO", tag="I0.0"),
+                component("coil", "COIL", tag="Q0.0"),
+            ],
+            wires=[
+                wire("power", "out", "contact", "in"),
+                wire("contact", "out", "coil", "in"),
+            ],
+        )
+        engine = Engine(circuit)
+
+        initial = engine.trace_text("contact")
+        self.assertIn("in=1 (power.out=1)", initial)
+        self.assertIn("out=0", initial)
+        self.assertIn("I0.0=0", initial)
+
+        engine.set_bool("I0.0", True)
+        engine.scan(0)
+        updated = engine.trace_text("contact")
+        self.assertIn("out=1", updated)
+        self.assertIn("I0.0=1", updated)
+
+
 if __name__ == "__main__":
     unittest.main()

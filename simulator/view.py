@@ -57,12 +57,20 @@ class SimScene(QGraphicsScene):
 
     def drawBackground(self, painter, rect):
         painter.fillRect(rect, QColor("#f8fafc"))
-        painter.setPen(QPen(QColor("#dbe3ee"), 1.2))
+        painter.setPen(QPen(QColor("#e5ebf2"), 1))
         x0 = int(rect.left()) - int(rect.left()) % GRID
         y0 = int(rect.top()) - int(rect.top()) % GRID
         for x in range(x0, int(rect.right()) + 1, GRID):
             for y in range(y0, int(rect.bottom()) + 1, GRID):
                 painter.drawPoint(x, y)
+        painter.setPen(QPen(QColor("#d5dee9"), 1))
+        major_grid = GRID * 5
+        x0 = int(rect.left()) - int(rect.left()) % major_grid
+        y0 = int(rect.top()) - int(rect.top()) % major_grid
+        for x in range(x0, int(rect.right()) + 1, major_grid):
+            painter.drawLine(x, int(rect.top()), x, int(rect.bottom()))
+        for y in range(y0, int(rect.bottom()) + 1, major_grid):
+            painter.drawLine(int(rect.left()), y, int(rect.right()), y)
 
     def load(self, circuit):
         self.clear()

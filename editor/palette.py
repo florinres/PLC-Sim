@@ -91,25 +91,25 @@ class Palette(QWidget):
         self.tree.expandAll()
         self.setStyleSheet("""
             Palette {
-                background: #f8fafc;
+                background: #f4f7fb;
             }
             QLabel#paletteTitle {
-                color: #0f172a;
-                font-size: 16px;
+                color: #172b4d;
+                font-size: 17px;
                 font-weight: 700;
             }
             QLabel#paletteHint {
                 color: #64748b;
-                font-size: 11px;
+                font-size: 10px;
             }
             QLineEdit {
                 background: white;
                 border: 1px solid #cbd5e1;
-                border-radius: 8px;
-                padding: 8px 10px;
+                border-radius: 9px;
+                padding: 9px 11px;
             }
             QLineEdit:focus {
-                border: 2px solid #2563eb;
+                border: 2px solid #4f8fe8;
             }
             QTreeWidget {
                 background: transparent;
@@ -117,18 +117,18 @@ class Palette(QWidget):
                 outline: none;
             }
             QTreeWidget::item {
-                border-bottom: 1px solid #e2e8f0;
-                border-radius: 6px;
-                padding: 4px;
-                color: #334155;
+                border-bottom: 1px solid #e3eaf2;
+                border-radius: 8px;
+                padding: 5px;
+                color: #273449;
             }
             QTreeWidget::item:hover {
-                background: #e0efff;
+                background: #edf5ff;
                 color: #1d4ed8;
             }
             QTreeWidget::item:selected {
-                background: #dbeafe;
-                color: #1e40af;
+                background: #dceaff;
+                color: #173d73;
             }
         """)
 

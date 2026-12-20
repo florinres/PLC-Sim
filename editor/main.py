@@ -12,6 +12,7 @@ from core.simaticml import SimaticMLExportError, generate_simaticml
 from editor.canvas import CircuitScene, CircuitView
 from editor.items import WIRE_STYLE_LABELS, WireItem
 from editor.palette import Palette
+from editor.theme import apply_theme
 
 CIRCUITS_DIR = Path(__file__).resolve().parents[1] / "circuits"
 ICON_PATH = Path(__file__).resolve().parent / "resources" / "icon.png"
@@ -230,45 +231,7 @@ class MainWindow(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
-    app.setStyle("Fusion")
-    app.setStyleSheet("""
-        QMainWindow, QDockWidget { background: #eef2f7; }
-        QToolBar {
-            background: #ffffff;
-            border: 0;
-            border-bottom: 1px solid #dbe3ee;
-            padding: 5px 8px;
-            spacing: 6px;
-        }
-        QToolButton {
-            color: #1f2937;
-            background: transparent;
-            border: 1px solid transparent;
-            border-radius: 6px;
-            padding: 6px 8px;
-        }
-        QToolButton:hover { background: #eef6ff; border-color: #bfdbfe; }
-        QToolButton:pressed { background: #dbeafe; }
-        QDockWidget::title {
-            background: #1e3a5f;
-            color: white;
-            padding: 8px;
-            font-weight: 600;
-        }
-        QLineEdit, QComboBox {
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 6px;
-            background: white;
-        }
-        QLineEdit:focus, QComboBox:focus { border: 2px solid #2563eb; }
-        QStatusBar {
-            background: #ffffff;
-            color: #475569;
-            border-top: 1px solid #dbe3ee;
-            padding: 4px;
-        }
-    """)
+    apply_theme(app)
     if not ICON_PATH.exists():
         raise FileNotFoundError(f"Icon not found: {ICON_PATH}")
     icon = QIcon(str(ICON_PATH))

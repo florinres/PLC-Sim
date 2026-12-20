@@ -115,12 +115,14 @@ Simulatorul rulează **scan-uri** ca un PLC: rungurile se evaluează de sus în 
 |---|---|---|
 | Deschide | `Ctrl+O` | Încarcă un circuit |
 | Reîncarcă | `F5` | Reîncarcă fișierul curent |
+| Vizualizare 3D | — | Comută între schema LAD și panoul izometric cu componente și fire animate |
 | Pauză / Rulează | `Space` | Pornește sau oprește scan-ul automat |
 | Pas | `F10` | Execută un singur scan (durata e setabilă în „Pas manual") |
 | Reset | `F6` | Resetează variabilele, timerele și contoarele |
 
 - **Interval scan (ms)**: cât de des rulează scan-ul în modul automat.
 - **Pas manual (ms)**: timpul simulat adăugat la fiecare apăsare de „Pas".
+- Vederea 3D reprezintă stările logice ale simulării; firele verzi animate indică semnale active, nu valori fizice de curent.
 
 ### Intrări și variabile
 

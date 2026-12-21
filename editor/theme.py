@@ -12,9 +12,9 @@ APP_STYLESHEET = """
     QToolBar {
         background: #ffffff;
         border: none;
-        border-bottom: 1px solid #dce4ef;
-        padding: 6px 9px;
-        spacing: 6px;
+        border-bottom: 1px solid #cbd5e1;
+        padding: 7px 10px;
+        spacing: 7px;
     }
     QToolBar::separator {
         background: #dce4ef;
@@ -22,23 +22,53 @@ APP_STYLESHEET = """
         margin: 4px 7px;
     }
     QToolButton {
-        color: #273449;
-        background: transparent;
-        border: 1px solid transparent;
+        color: #172033;
+        background: #f8fafc;
+        border: 1px solid #b8c5d6;
         border-radius: 7px;
-        padding: 7px 9px;
+        padding: 8px 11px;
+        font-weight: 600;
     }
     QToolButton:hover {
-        background: #edf5ff;
-        border-color: #c8dcf7;
+        color: #123b70;
+        background: #dbeafe;
+        border-color: #3b82f6;
     }
     QToolButton:pressed {
-        background: #dceaff;
+        color: #102f59;
+        background: #bfdbfe;
+        border-color: #2563eb;
     }
     QToolButton:checked {
-        color: #166534;
-        background: #e8f7ed;
-        border-color: #b8e3c4;
+        color: #14532d;
+        background: #dcfce7;
+        border-color: #4ade80;
+    }
+    QToolButton:disabled {
+        color: #64748b;
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+    }
+    QToolButton#editComponentButton {
+        color: #ffffff;
+        background: #1d4ed8;
+        border-color: #1e40af;
+        font-weight: 700;
+    }
+    QToolButton#editComponentButton:hover {
+        color: #ffffff;
+        background: #1e40af;
+        border-color: #1e3a8a;
+    }
+    QToolButton#editComponentButton:pressed {
+        color: #ffffff;
+        background: #1e3a8a;
+        border-color: #172554;
+    }
+    QLabel#toolbarSectionTitle {
+        color: #172b4d;
+        font-weight: 700;
+        padding: 0 4px;
     }
     QDockWidget {
         border: 1px solid #dce4ef;
@@ -61,8 +91,36 @@ APP_STYLESHEET = """
         border: 2px solid #4f8fe8;
     }
     QComboBox::drop-down {
-        border: none;
-        width: 24px;
+        background: #e2e8f0;
+        border-left: 1px solid #475569;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        width: 30px;
+    }
+    QToolBar QLabel#wireStyleLabel {
+        color: #172b4d;
+        font-weight: 700;
+    }
+    QToolBar QComboBox {
+        color: #0f172a;
+        background: #ffffff;
+        border: 2px solid #475569;
+        border-radius: 6px;
+        padding: 6px 34px 6px 10px;
+        font-weight: 700;
+    }
+    QToolBar QComboBox:hover {
+        border-color: #1d4ed8;
+    }
+    QToolBar QComboBox:focus {
+        border: 2px solid #1d4ed8;
+    }
+    QToolBar QComboBox QAbstractItemView {
+        color: #0f172a;
+        background: #ffffff;
+        selection-color: #ffffff;
+        selection-background-color: #1d4ed8;
+        border: 1px solid #475569;
     }
     QTableWidget {
         color: #273449;

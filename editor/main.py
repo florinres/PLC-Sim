@@ -10,8 +10,9 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDockWidget, QFileDialog
 from core.io import load_circuit, save_circuit
 from core.simaticml import SimaticMLExportError, generate_simaticml
 from editor.canvas import CircuitScene, CircuitView
-from editor.items import WIRE_STYLE_LABELS, WireItem
+from editor.items import ComponentItem, WIRE_STYLE_LABELS, WireItem
 from editor.palette import Palette
+from editor.pdf_export import export_circuit_pdf
 from editor.theme import apply_theme
 
 CIRCUITS_DIR = Path(__file__).resolve().parents[1] / "circuits"
@@ -42,8 +43,10 @@ class MainWindow(QMainWindow):
         self._create_toolbar("Export", [
             ("Exportă SimaticML V18", QKeySequence(), self.export_simaticml,
              QStyle.StandardPixmap.SP_DialogSaveButton),
+            ("Exportă schema electrică (PDF)", QKeySequence(), self.export_electrical_pdf,
+             QStyle.StandardPixmap.SP_DialogSaveButton),
         ])
-        self._create_toolbar("Editare", [
+        edit_bar = self._create_toolbar("Editare", [
             ("Anulează", QKeySequence.StandardKey.Undo, self.scene.undo,
              QStyle.StandardPixmap.SP_ArrowBack),
             ("Refă", QKeySequence.StandardKey.Redo, self.scene.redo,
@@ -59,6 +62,17 @@ class MainWindow(QMainWindow):
             ("Șterge", QKeySequence.StandardKey.Delete, self.scene.delete_selected,
              QStyle.StandardPixmap.SP_TrashIcon),
         ])
+        edit_action = QAction(self.style().standardIcon(
+            QStyle.StandardPixmap.SP_ArrowDown), "Editează componenta", self)
+        edit_action.setToolTip(
+            "Selectează o componentă pe canvas, apoi apasă aici pentru a-i modifica proprietățile."
+        )
+        edit_action.setStatusTip("Modifică adresa sau parametrii componentei selectate")
+        edit_action.triggered.connect(self._edit_selected_component)
+        edit_bar.insertAction(edit_bar.actions()[0], edit_action)
+        edit_button = edit_bar.widgetForAction(edit_action)
+        if edit_button is not None:
+            edit_button.setObjectName("editComponentButton")
         self._create_toolbar("Vizualizare", [
             ("Mărește", QKeySequence("Ctrl+="), lambda: self.view.zoom(1.15),
              QStyle.StandardPixmap.SP_ArrowUp),
@@ -103,9 +117,11 @@ class MainWindow(QMainWindow):
         tools_bar.addAction(self.minimap_action)
 
         wire_bar = self._create_toolbar("Fir")
-        wire_bar.addWidget(QLabel("Tip fir"))
+        wire_label = QLabel("Tip fir")
+        wire_label.setObjectName("wireStyleLabel")
+        wire_bar.addWidget(wire_label)
         self.wire_style = QComboBox()
-        self.wire_style.setMinimumWidth(160)
+        self.wire_style.setMinimumWidth(180)
         for style, label in WIRE_STYLE_LABELS.items():
             self.wire_style.addItem(label, style)
         self.wire_style.setToolTip("Tipul firului pentru conexiunile noi și pentru firele selectate")
@@ -114,7 +130,8 @@ class MainWindow(QMainWindow):
         self.scene.selectionChanged.connect(self._sync_wire_style)
 
         self.statusBar().showMessage(
-            "Trage porturi pentru fir • Dublu-click pe fir adaugă un punct • Dublu-click pe componentă editează")
+            "Selectează componenta și apasă „Editează componenta” sau dublu-click pe ea • "
+            "Trage porturi pentru fir • Dublu-click pe fir adaugă un punct")
         self.resize(1100, 700)
         self._update_title()
 
@@ -125,6 +142,10 @@ class MainWindow(QMainWindow):
         bar.setIconSize(bar.iconSize().expandedTo(bar.iconSize()))
         bar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.addToolBar(bar)
+        heading = QLabel(title)
+        heading.setObjectName("toolbarSectionTitle")
+        bar.addWidget(heading)
+        bar.addSeparator()
         for text, key, fn, icon in actions:
             action = QAction(self.style().standardIcon(icon), text, self)
             action.setShortcut(key)
@@ -132,6 +153,18 @@ class MainWindow(QMainWindow):
             action.triggered.connect(fn)
             bar.addAction(action)
         return bar
+
+    def _edit_selected_component(self):
+        selected = [
+            item for item in self.scene.selectedItems()
+            if isinstance(item, ComponentItem)
+        ]
+        if len(selected) != 1 or not selected[0].editable:
+            self.statusBar().showMessage(
+                "Selectează o singură componentă cu adresă sau parametri de modificat.", 4000
+            )
+            return
+        self.scene.edit_component(selected[0])
 
     def _change_wire_style(self, index):
         style = self.wire_style.itemData(index)
@@ -227,6 +260,24 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Eroare la export", str(ex))
             return
         QMessageBox.information(self, "Export SimaticML", f"Blocul a fost exportat în:\n{path}")
+
+    def export_electrical_pdf(self):
+        fn, _ = QFileDialog.getSaveFileName(
+            self, "Exportă schema electrică", str(CIRCUITS_DIR / "PLC_Sim.pdf"),
+            "PDF (*.pdf)",
+        )
+        if not fn:
+            return
+
+        path = Path(fn)
+        if path.suffix.lower() != ".pdf":
+            path = path.with_suffix(".pdf")
+        try:
+            export_circuit_pdf(self.scene, path)
+        except (OSError, ValueError) as ex:
+            QMessageBox.critical(self, "Eroare la export PDF", str(ex))
+            return
+        QMessageBox.information(self, "Export PDF", f"Schema a fost exportată în:\n{path}")
 
 
 def main():

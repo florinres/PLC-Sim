@@ -488,11 +488,7 @@ class CircuitScene(QGraphicsScene):
                 break
             item = item.parentItem()
         if item and item.editable:
-            before = self._state()
-            dlg = PropsDialog(self.views()[0], item)
-            if dlg.exec():
-                dlg.apply(item)
-                self.push_undo(before)
+            self.edit_component(item)
             e.accept()
             return
         if isinstance(item, WireItem):
@@ -503,6 +499,15 @@ class CircuitScene(QGraphicsScene):
             e.accept()
             return
         super().mouseDoubleClickEvent(e)
+
+    def edit_component(self, item):
+        if not item.editable or not self.views():
+            return
+        before = self._state()
+        dlg = PropsDialog(self.views()[0], item)
+        if dlg.exec():
+            dlg.apply(item)
+            self.push_undo(before)
 
     def keyPressEvent(self, e):
         if e.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):

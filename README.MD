@@ -71,7 +71,7 @@ Când modifici circuitul în editor, apeși **F5** (Reîncarcă) în simulator.
 | Rutezi un fir | Dublu-click pe fir adaugă un punct; tragi punctul pentru a schimba traseul; `Del` elimină punctul selectat |
 | Navighezi circuitul mare | Folosești miniatura din colțul din dreapta-jos sau dai click în ea pentru a centra vizualizarea |
 | Validezi circuitul | Apeși „Validează circuitul" pentru porturi neconectate, șine lipsă, adrese de ieșire duplicate și bucle |
-| Editezi adresa și parametrii | **Dublu-click** pe componentă (`I0.0`, `Q0.0`, `PT`, `PV`, `A`, `B` etc.) |
+| Editezi adresa și parametrii | Selectezi componenta și apeși **Editează componenta** în bara **Editare** sau faci **dublu-click** pe ea (`I0.0`, `Q0.0`, `PT`, `PV`, `A`, `B` etc.) |
 | Ștergi | `Del` sau `Backspace` (firele componentei dispar odată cu ea) |
 | Selectezi mai multe | Tragi un dreptunghi pe zona liberă |
 
@@ -141,6 +141,8 @@ Simulatorul rulează **scan-uri** ca un PLC: rungurile se evaluează de sus în 
 Din bara **Export**, alege „Exportă SimaticML V18”. Se generează un bloc **FC LAD** cu câte un network pentru fiecare rung conectat.
 
 Exportul inițial acceptă contacte **NO/NC**, bobine normale și bobine **SET/RESET**, inclusiv conexiuni în serie și ramuri paralele. Componentele neacceptate (de exemplu timere, contoare și blocuri matematice) opresc exportul și sunt enumerate în mesajul de eroare.
+
+Pentru o variantă de tipărire, alege „Exportă schema electrică (PDF)”. PDF-ul redă diagrama LAD curentă cu șine, simboluri, tag-uri și conexiuni, încadrată pe o pagină A4 landscape. Este o reprezentare a diagramei, nu o schemă de cablare fizică cu adrese hardware.
 
 Tag-urile devin pini ai interfeței FC, nu adrese hardware mapate automat. De exemplu, `I0.0` devine pinul `I0_0`; la apelarea blocului în TIA Portal, conectează pinii la tag-urile/adresele PLC dorite. Generatorul nu creează tabelul de tag-uri și nu poate verifica importul sau compilarea fără TIA Portal V18.
 

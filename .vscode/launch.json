@@ -16,6 +16,15 @@
             "module": "simulator.main",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
+        },
+        {
+            "name": "TIA Tools (TIA Portal V18)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "tools.tia_tools",
+            "python": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
         }
     ]
 }

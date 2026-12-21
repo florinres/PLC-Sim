@@ -151,16 +151,30 @@ XML-ul SimaticML nu se importă din dialogul „Add new block”. Pentru import 
 1. Verifică dacă utilizatorul Windows este în grupul **Siemens TIA Openness** și redeschide sesiunea Windows după adăugare.
 2. Instalează dependența opțională în mediul virtual: `.\.venv\Scripts\python.exe -m pip install -r requirements-tia-openness.txt`.
 3. Deschide TIA Portal V18 și proiectul țintă. Scriptul nu creează și nu selectează automat un proiect nou.
-4. Din rădăcina proiectului rulează, înlocuind numele proiectului și calea XML dacă diferă:
+4. Din rădăcina proiectului rulează una dintre comenzile de mai jos, înlocuind numele proiectului/PLC-ului dacă diferă:
 
    ```powershell
-   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py circuits\PLC_Sim.xml --project Test_George --plc PLC_1
+   # Importă un FC LAD dintr-un fișier SimaticML existent
+   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py tools\PLC_Sim.xml --project Test_George --plc PLC_1
+
+   # Creează un FC LAD gol, cu un network gol, în Program blocks
+   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py --create-empty-fc --name FC_LAD_1 --project Test_George --plc PLC_1
    ```
 
 5. La prima conectare, confirmă promptul de securitate Openness afișat de TIA dacă ai inițiat importul.
-6. Deschide blocul importat în TIA și compilează-l. Importul nu descarcă programul pe CPU și nu creează tabelul de tag-uri.
+6. Deschide blocul creat/importat în TIA și compilează-l. Scriptul de creare refuză numele existente și alege următorul număr liber de bloc. Operația nu descarcă programul pe CPU și nu creează tabelul de tag-uri.
 
-Implicit, scriptul refuză să înlocuiască un bloc cu același nume; folosește `--overwrite` numai dacă dorești explicit înlocuirea. Pentru instalări într-o locație diferită, specifică `--tia-dir "C:\Program Files\Siemens\Automation\Portal V18"`. Importul efectiv trebuie validat în instalarea TIA Portal V18 folosită de utilizator.
+La import, scriptul refuză implicit să înlocuiască un bloc cu același nume; folosește `--overwrite` numai dacă dorești explicit înlocuirea. `--overwrite` nu se aplică la crearea unui bloc nou. Pentru instalări într-o locație diferită, specifică `--tia-dir "C:\Program Files\Siemens\Automation\Portal V18"`. Importul/crearea efectivă trebuie validată în instalarea TIA Portal V18 folosită de utilizator.
+
+#### Interfață grafică pentru blocuri
+
+Din rădăcina proiectului pornește utilitarul:
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.tia_tools
+```
+
+Interfața permite alegerea unui XML SimaticML, importul lui, crearea unui FC LAD gol și reîncărcarea listei de blocuri din PLC. Pentru ștergere, selectează un bloc și confirmă dialogul; ștergerea afectează proiectul deschis în TIA Portal și nu poate fi anulată din aplicație.
 
 ## Componente disponibile
 

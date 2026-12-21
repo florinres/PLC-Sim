@@ -153,20 +153,27 @@ XML-ul SimaticML nu se importă din dialogul „Add new block”. Pentru import 
 1. Verifică dacă utilizatorul Windows este în grupul **Siemens TIA Openness** și redeschide sesiunea Windows după adăugare.
 2. Instalează dependența opțională în mediul virtual: `.\.venv\Scripts\python.exe -m pip install -r requirements-tia-openness.txt`.
 3. Deschide TIA Portal V18 și proiectul țintă. Scriptul nu creează și nu selectează automat un proiect nou.
-4. Din rădăcina proiectului rulează una dintre comenzile de mai jos, înlocuind numele proiectului/PLC-ului dacă diferă:
+4. Din rădăcina proiectului rulează comenzile necesare, înlocuind numele proiectului/PLC-ului dacă diferă. Unealta poate crea FC-ul existent, FB LAD gol, OB1 (Program cycle), OB100 (Startup) și DB global gol:
 
    ```powershell
    # Importă un FC LAD dintr-un fișier SimaticML existent
    .\.venv\Scripts\python.exe tools\import_simaticml_v18.py tools\PLC_Sim.xml --project Test_George --plc PLC_1
 
-   # Creează un FC LAD gol, cu un network gol, în Program blocks
+   # Creează blocuri goale: OB1/OB100 au numere fixe; FB și DB primesc următorul număr disponibil
+   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py --create-empty-block OB1 --name Main --project Test_George --plc PLC_1
+   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py --create-empty-block OB100 --name Startup --project Test_George --plc PLC_1
+   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py --create-empty-block FB --name FB_1 --project Test_George --plc PLC_1
+   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py --create-empty-block DB --name DB_1 --project Test_George --plc PLC_1
+
+   # Comanda existentă pentru crearea unui FC LAD gol rămâne compatibilă
    .\.venv\Scripts\python.exe tools\import_simaticml_v18.py --create-empty-fc --name FC_LAD_1 --project Test_George --plc PLC_1
    ```
 
 5. La prima conectare, confirmă promptul de securitate Openness afișat de TIA dacă ai inițiat importul.
-6. Deschide blocul creat/importat în TIA și compilează-l. Scriptul de creare refuză numele existente și alege următorul număr liber de bloc. Operația nu descarcă programul pe CPU și nu creează tabelul de tag-uri.
+6. Deschide blocul creat/importat în TIA și compilează-l. Scriptul refuză numele deja existente și nu suprascrie blocuri la creare. OB1 folosește numărul 1, OB100 numărul 100; dacă numărul respectiv există deja pentru un OB, operația este refuzată. FB-ul este gol în LAD, iar DB-ul este global și nu conține variabile. Operația nu descarcă programul pe CPU și nu creează tabelul de tag-uri.
 
 Implicit, scriptul refuză să înlocuiască un bloc cu același nume; folosește `--overwrite` numai dacă dorești explicit înlocuirea. Pentru instalări într-o locație diferită, specifică `--tia-dir "C:\Program Files\Siemens\Automation\Portal V18"`. Importul efectiv trebuie validat în instalarea TIA Portal V18 folosită de utilizator.
+Crearea sau importul real poate fi refuzat de TIA dacă lipsește licența STEP 7 necesară; aplicația nu ocolește verificările de licență.
 
 ## Componente disponibile
 
@@ -272,7 +279,7 @@ Paleta, salvarea și clipboard-ul preiau componenta automat.
 - Firele se desenează ortogonal, cu un singur cot, fără rutare automată.
 - Rungurile sunt grupuri de componente conectate; ordinea de execuție între rungurile independente este de sus în jos după poziție.
 - Bucle de fire (un fir înapoi) sunt tolerate cu valoarea din scan-ul anterior, dar nu sunt recomandate.
-- Nu există încă export către TIA Portal.
+- Importul SimaticML în TIA Portal necesită Openness V18 și acceptă doar subsetul de contacte și bobine documentat mai sus.
 
 ## Planuri
 

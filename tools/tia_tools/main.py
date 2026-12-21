@@ -68,7 +68,7 @@ class TiaToolsWindow(QMainWindow):
         connection_form.addRow("PLC:", self.plc_name)
         layout.addWidget(connection_group)
 
-        import_group = QGroupBox("Bloc LAD")
+        import_group = QGroupBox("Blocuri TIA")
         import_layout = QVBoxLayout(import_group)
         file_row = QHBoxLayout()
         self.xml_path = QLineEdit()
@@ -82,19 +82,33 @@ class TiaToolsWindow(QMainWindow):
             "Suprascrie blocul existent cu același nume la import"
         )
         self.overwrite_check.setToolTip(
-            "Se aplică doar la importul XML; crearea unui FC nou refuză numele existente."
+            "Se aplică doar la importul XML; crearea unui bloc nou refuză numele existente."
         )
         import_layout.addWidget(self.overwrite_check)
 
+        self.block_type = QComboBox()
+        for label, block_type in (
+            ("FC — Function", "FC"),
+            ("FB — Function block", "FB"),
+            ("OB1 — Program cycle", "OB1"),
+            ("OB100 — Startup", "OB100"),
+            ("DB — Global data block", "DB"),
+        ):
+            self.block_type.addItem(label, block_type)
+        self.block_type.currentIndexChanged.connect(self._block_type_changed)
+        import_layout.addWidget(QLabel("Tipul blocului nou:"))
+        import_layout.addWidget(self.block_type)
+
         self.new_block_name = QLineEdit("FC_LAD_1")
-        import_layout.addWidget(QLabel("Nume pentru FC LAD nou:"))
+        self._default_block_name = "FC_LAD_1"
+        import_layout.addWidget(QLabel("Numele blocului nou:"))
         import_layout.addWidget(self.new_block_name)
 
         action_row = QHBoxLayout()
         self.import_button = QPushButton("Încarcă XML în TIA Portal")
         self.import_button.clicked.connect(self._import_xml)
-        self.create_button = QPushButton("Creează FC LAD gol")
-        self.create_button.clicked.connect(self._create_empty_fc)
+        self.create_button = QPushButton("Creează bloc gol")
+        self.create_button.clicked.connect(self._create_empty_block)
         action_row.addWidget(self.import_button)
         action_row.addWidget(self.create_button)
         import_layout.addLayout(action_row)
@@ -256,7 +270,7 @@ class TiaToolsWindow(QMainWindow):
             )
         elif action == "create":
             message = (
-                f"Bloc creat în proiectul „{result['project']}”, "
+                f"Bloc {result['block_type']} creat în proiectul „{result['project']}”, "
                 f"PLC „{result['plc']}”: {', '.join(result['blocks'])}."
             )
         elif action == "delete":
@@ -281,6 +295,7 @@ class TiaToolsWindow(QMainWindow):
             self.load_plcs_button,
             self.plc_name,
             self.xml_path,
+            self.block_type,
             self.new_block_name,
             self.browse_button,
             self.import_button,
@@ -313,15 +328,30 @@ class TiaToolsWindow(QMainWindow):
             arguments.append("--overwrite")
         self._start_cli_action("import", arguments, refresh_after=True)
 
-    def _create_empty_fc(self):
+    def _block_type_changed(self, index):
+        default_names = {
+            "FC": "FC_LAD_1",
+            "FB": "FB_1",
+            "OB1": "Main",
+            "OB100": "Startup",
+            "DB": "DB_1",
+        }
+        block_type = self.block_type.itemData(index)
+        new_default = default_names[block_type]
+        if self.new_block_name.text().strip() == self._default_block_name:
+            self.new_block_name.setText(new_default)
+        self._default_block_name = new_default
+
+    def _create_empty_block(self):
         block_name = self.new_block_name.text().strip()
         if not block_name:
-            QMessageBox.warning(self, "Lipsește numele", "Introdu numele noului bloc FC.")
+            QMessageBox.warning(self, "Lipsește numele", "Introdu numele noului bloc.")
             return
 
         try:
             arguments = [
-                "--create-empty-fc",
+                "--create-empty-block",
+                str(self.block_type.currentData()),
                 "--name",
                 block_name,
                 *self._target_arguments(),

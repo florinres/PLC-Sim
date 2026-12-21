@@ -80,6 +80,10 @@
                   <IdentCon UId="4" />
                   <NameCon UId="3" Name="operand" />
                 </Wire>
+                <Wire UId="9">
+                  <NameCon UId="3" Name="out" />
+                  <Powerrail />
+                </Wire>
               </Wires>
             </FlgNet>
           </NetworkSource>

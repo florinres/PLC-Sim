@@ -51,6 +51,20 @@ class SimaticMLExportTests(unittest.TestCase):
             ["Contact", "Contact", "Coil"],
             [part.get("Name") for part in elements_named(root, "Part")],
         )
+        coil = next(
+            part for part in elements_named(root, "Part")
+            if part.get("Name") == "Coil"
+        )
+        self.assertTrue(any(
+            any(
+                connection.tag.split("}")[-1] == "NameCon"
+                and connection.get("UId") == coil.get("UId")
+                and connection.get("Name") == "out"
+                for connection in wire
+            )
+            and any(connection.tag.split("}")[-1] == "Powerrail" for connection in wire)
+            for wire in elements_named(root, "Wire")
+        ))
         members = {member.get("Name") for member in elements_named(root, "Member")}
         self.assertEqual({"I0_0", "I0_1", "Q0_0", "Ret_Val"}, members)
         self.assertTrue(any(

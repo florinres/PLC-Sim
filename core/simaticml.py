@@ -276,7 +276,7 @@ def _connector(parent, connector):
         _sub(parent, "NameCon", UId=connector[1], Name=connector[2])
 
 
-def _network_source(parent, group, incoming, components, aliases, ids):
+def _network_source(parent, group, incoming, components, aliases, ids, circuit_wires):
     source = _sub(parent, "NetworkSource")
     flgnet = _sub(source, "FlgNet", xmlns=NETWORK_NAMESPACE)
     parts = _sub(flgnet, "Parts")
@@ -323,6 +323,16 @@ def _network_source(parent, group, incoming, components, aliases, ids):
             gate_pin = ("name", gate_uid, f"in{index}")
             sources[source_connector(connector)].append(gate_pin)
         sources[("name", gate_uid, "out")].append(("name", target_uid, port))
+
+    for wire in circuit_wires:
+        source_id, source_port = wire.src
+        target_id, _ = wire.dst
+        if (
+            source_id in group
+            and target_id in components
+            and COMPONENT_TYPES[components[target_id].type]["logic"] == "rail_r"
+        ):
+            sources[("name", part_ids[source_id], source_port)].append(_POWER)
 
     for node, access_uid in access_ids.items():
         sources[("ident", access_uid)].append(("name", part_ids[node], "operand"))
@@ -397,7 +407,9 @@ def generate_simaticml(circuit, block_name="PLC_Sim", block_number=1):
         unit = _sub(objects, "SW.Blocks.CompileUnit",
                     ID=ids.next(), CompositionName="CompileUnits")
         unit_attributes = _sub(unit, "AttributeList")
-        _network_source(unit_attributes, group, incoming, components, aliases, ids)
+        _network_source(
+            unit_attributes, group, incoming, components, aliases, ids, circuit.wires
+        )
         unit_objects = _sub(unit, "ObjectList")
         _text_object(unit_objects, ids, "Comment")
         _text_object(unit_objects, ids, "Title", f"Rung {index}")

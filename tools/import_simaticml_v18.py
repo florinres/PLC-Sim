@@ -1,4 +1,4 @@
-"""Import SimaticML FCs or create empty LAD FCs in open TIA Portal V18."""
+"""Import SimaticML FCs or create empty PLC blocks in open TIA Portal V18."""
 import argparse
 import json
 import os
@@ -63,15 +63,36 @@ def read_simaticml_fc(xml_path):
     return name.strip()
 
 
-def create_empty_lad_fc_xml(block_name, block_number):
-    """Build a SimaticML V18 document for an empty LAD FC."""
+_BLOCK_ELEMENTS = {
+    "FC": "SW.Blocks.FC",
+    "FB": "SW.Blocks.FB",
+    "OB1": "SW.Blocks.OB",
+    "OB100": "SW.Blocks.OB",
+    "DB": "SW.Blocks.GlobalDB",
+}
+_BLOCK_LABELS = {
+    "FC": "FC LAD",
+    "FB": "FB LAD",
+    "OB1": "OB1 (Program cycle)",
+    "OB100": "OB100 (Startup)",
+    "DB": "DB global",
+}
+_FIXED_BLOCK_NUMBERS = {"OB1": 1, "OB100": 100}
+
+
+def create_empty_block_xml(block_type, block_name, block_number):
+    """Build SimaticML V18 for a supported empty block."""
+    block_type = block_type.strip().upper()
+    if block_type not in _BLOCK_ELEMENTS:
+        raise TiaImportError(f"Tip de bloc nesuportat: {block_type}.")
+
     block_name = block_name.strip()
     if not block_name:
         raise TiaImportError("Numele blocului nu poate fi gol.")
 
     document = ET.Element("Document")
     ET.SubElement(document, "Engineering", {"version": "V18"})
-    block = ET.SubElement(document, "SW.Blocks.FC", {"ID": "0"})
+    block = ET.SubElement(document, _BLOCK_ELEMENTS[block_type], {"ID": "0"})
     attributes = ET.SubElement(block, "AttributeList")
     interface = ET.SubElement(attributes, "Interface")
     sections = ET.SubElement(
@@ -79,16 +100,36 @@ def create_empty_lad_fc_xml(block_name, block_number):
         "Sections",
         {"xmlns": "http://www.siemens.com/automation/Openness/SW/Interface/v5"},
     )
-    for section_name in ("Input", "Output", "InOut", "Temp", "Constant"):
+    if block_type == "FC":
+        interface_sections = ("Input", "Output", "InOut", "Temp", "Constant")
+    elif block_type == "FB":
+        interface_sections = (
+            "Input", "Output", "InOut", "Static", "Temp", "Constant"
+        )
+    elif block_type == "OB1":
+        interface_sections = ("Temp", "Constant")
+    elif block_type == "OB100":
+        interface_sections = ("Input", "Temp", "Constant")
+    else:
+        interface_sections = ("Static",)
+    for section_name in interface_sections:
         ET.SubElement(sections, "Section", {"Name": section_name})
-    return_section = ET.SubElement(sections, "Section", {"Name": "Return"})
-    ET.SubElement(return_section, "Member", {"Name": "Ret_Val", "Datatype": "Void"})
+    if block_type == "FC":
+        return_section = ET.SubElement(sections, "Section", {"Name": "Return"})
+        ET.SubElement(return_section, "Member", {"Name": "Ret_Val", "Datatype": "Void"})
     ET.SubElement(attributes, "MemoryLayout").text = "Optimized"
     ET.SubElement(attributes, "Name").text = block_name
     ET.SubElement(attributes, "Namespace")
     ET.SubElement(attributes, "Number").text = str(block_number)
-    ET.SubElement(attributes, "ProgrammingLanguage").text = "LAD"
-    ET.SubElement(attributes, "SetENOAutomatically").text = "false"
+    ET.SubElement(attributes, "ProgrammingLanguage").text = (
+        "DB" if block_type == "DB" else "LAD"
+    )
+    if block_type in ("OB1", "OB100"):
+        ET.SubElement(attributes, "SecondaryType").text = (
+            "ProgramCycle" if block_type == "OB1" else "Startup"
+        )
+    if block_type != "DB":
+        ET.SubElement(attributes, "SetENOAutomatically").text = "false"
 
     objects = ET.SubElement(block, "ObjectList")
 
@@ -109,30 +150,16 @@ def create_empty_lad_fc_xml(block_name, block_number):
         ET.SubElement(text_attributes, "Text").text = text
 
     add_text_object(objects, 1, "Comment")
-    compile_unit = ET.SubElement(
-        objects,
-        "SW.Blocks.CompileUnit",
-        {"ID": "3", "CompositionName": "CompileUnits"},
-    )
-    unit_attributes = ET.SubElement(compile_unit, "AttributeList")
-    network_source = ET.SubElement(unit_attributes, "NetworkSource")
-    flgnet = ET.SubElement(
-        network_source,
-        "FlgNet",
-        {"xmlns": "http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"},
-    )
-    ET.SubElement(flgnet, "Parts")
-    wires = ET.SubElement(flgnet, "Wires")
-    wire = ET.SubElement(wires, "Wire", {"UId": "1"})
-    ET.SubElement(wire, "Powerrail")
-    ET.SubElement(unit_attributes, "ProgrammingLanguage").text = "LAD"
-    unit_objects = ET.SubElement(compile_unit, "ObjectList")
-    add_text_object(unit_objects, 4, "Comment")
-    add_text_object(unit_objects, 6, "Title", "Network 1")
-    add_text_object(objects, 8, "Title")
+    if block_type == "DB":
+        add_text_object(objects, 3, "Title")
 
     ET.indent(document, space="  ")
     return ET.tostring(document, encoding="utf-8", xml_declaration=True).decode("utf-8")
+
+
+def create_empty_lad_fc_xml(block_name, block_number):
+    """Build a SimaticML V18 document for an empty LAD FC."""
+    return create_empty_block_xml("FC", block_name, block_number)
 
 
 def _find_tia_directory(configured_path):
@@ -284,11 +311,6 @@ def _open_tia_project(project_selector, tia_directory):
         file_info_type,
         resolver,
     )
-    return _OpenTiaTarget(
-        tia, project, plc, import_options_type, file_info_type, resolver
-    )
-
-
 def _open_tia_target(plc_name, project_selector, tia_directory):
     context = _open_tia_project(project_selector, tia_directory)
     plc = _find_plc_software(
@@ -307,9 +329,22 @@ def _open_tia_target(plc_name, project_selector, tia_directory):
     )
 
 
-def create_lad_fc_in_open_tia(block_name, plc_name="PLC_1", project_selector=None,
-                              tia_directory=None):
-    """Create a new, empty LAD FC in the selected PLC of the open TIA project."""
+def _block_runtime_type_name(block):
+    block_type = getattr(block, "BlockType", None)
+    if block_type is not None:
+        return str(block_type)
+    get_type = getattr(block, "GetType", None)
+    if callable(get_type):
+        return str(get_type().Name)
+    return type(block).__name__
+
+
+def create_empty_block_in_open_tia(block_type, block_name, plc_name="PLC_1",
+                                   project_selector=None, tia_directory=None):
+    """Create an empty supported block in the selected open TIA PLC."""
+    block_type = block_type.strip().upper()
+    if block_type not in _BLOCK_ELEMENTS:
+        raise TiaImportError(f"Tip de bloc nesuportat: {block_type}.")
     block_name = block_name.strip()
     if not block_name:
         raise TiaImportError("Numele blocului nu poate fi gol.")
@@ -324,15 +359,31 @@ def create_lad_fc_in_open_tia(block_name, plc_name="PLC_1", project_selector=Non
             f"Blocul „{block_name}” există deja în PLC-ul „{plc_name}”; "
             "nu îl voi suprascrie."
         )
-    used_numbers = {int(block.Number) for block in blocks}
-    block_number = max(used_numbers, default=0) + 1
+    block_number = _FIXED_BLOCK_NUMBERS.get(block_type)
+    if block_number is not None:
+        number_owner = next(
+            (
+                block for block in blocks
+                if _block_runtime_type_name(block) == "OB"
+                and int(block.Number) == block_number
+            ),
+            None,
+        )
+        if number_owner is not None:
+            raise TiaImportError(
+                f"OB{block_number} există deja în PLC-ul „{plc_name}” "
+                f"sub numele „{number_owner.Name}”; nu îl voi suprascrie."
+            )
+    else:
+        used_numbers = {int(block.Number) for block in blocks}
+        block_number = max(used_numbers, default=0) + 1
     if block_number > 65535:
         raise TiaImportError("Nu mai există numere disponibile pentru un bloc PLC.")
 
-    with tempfile.TemporaryDirectory(prefix="tia_lad_fc_") as temp_dir:
-        xml_path = Path(temp_dir) / "empty_lad_fc.xml"
+    with tempfile.TemporaryDirectory(prefix="tia_empty_block_") as temp_dir:
+        xml_path = Path(temp_dir) / "empty_block.xml"
         xml_path.write_text(
-            create_empty_lad_fc_xml(block_name, block_number),
+            create_empty_block_xml(block_type, block_name, block_number),
             encoding="utf-8",
         )
         imported_blocks = blocks.Import(
@@ -347,6 +398,14 @@ def create_lad_fc_in_open_tia(block_name, plc_name="PLC_1", project_selector=Non
             f"Blocuri raportate: {', '.join(imported_names) or 'niciunul'}."
         )
     return target.project.Name, target.plc.Name, imported_names
+
+
+def create_lad_fc_in_open_tia(block_name, plc_name="PLC_1", project_selector=None,
+                              tia_directory=None):
+    """Create a new, empty LAD FC in the selected PLC of the open TIA project."""
+    return create_empty_block_in_open_tia(
+        "FC", block_name, plc_name, project_selector, tia_directory
+    )
 
 
 def list_plcs_in_open_tia(project_selector=None, tia_directory=None):
@@ -445,7 +504,7 @@ def import_into_open_tia(xml_path, plc_name="PLC_1", project_selector=None,
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Creează un FC LAD gol sau importă un FC SimaticML V18 în TIA Portal."
+        description="Creează blocuri PLC goale sau importă un FC SimaticML V18 în TIA Portal."
     )
     parser.add_argument("xml", nargs="?", help="Calea către fișierul SimaticML XML")
     parser.add_argument("--plc", default="PLC_1", help="Numele PLC-ului (implicit: PLC_1)")
@@ -455,6 +514,12 @@ def main(argv=None):
     modes.add_argument(
         "--create-empty-fc", action="store_true",
         help="Creează un bloc FC nou, gol, în limbaj LAD",
+    )
+    modes.add_argument(
+        "--create-empty-block",
+        choices=tuple(_BLOCK_ELEMENTS),
+        metavar="TYPE",
+        help="Creează un bloc nou, gol: FC, FB, OB1, OB100 sau DB",
     )
     modes.add_argument(
         "--list-blocks", action="store_true",
@@ -470,7 +535,7 @@ def main(argv=None):
     )
     parser.add_argument(
         "--name", default="FC_LAD_1",
-        help="Numele blocului pentru --create-empty-fc (implicit: FC_LAD_1)",
+        help="Numele blocului (implicit: FC_LAD_1)",
     )
     parser.add_argument(
         "--overwrite", action="store_true",
@@ -516,16 +581,18 @@ def main(argv=None):
                 "plc": str(plc_name),
                 "deleted": deleted,
             }
-        elif args.create_empty_fc:
+        elif args.create_empty_fc or args.create_empty_block:
             if args.xml:
-                parser.error("Nu specifica XML împreună cu --create-empty-fc.")
+                parser.error("Nu specifica XML împreună cu o opțiune de creare bloc.")
             if args.overwrite:
                 parser.error("--overwrite nu se aplică la crearea unui bloc nou.")
-            project_name, plc_name, imported = create_lad_fc_in_open_tia(
-                args.name, args.plc, args.project, args.tia_dir
+            block_type = args.create_empty_block or "FC"
+            project_name, plc_name, imported = create_empty_block_in_open_tia(
+                block_type, args.name, args.plc, args.project, args.tia_dir
             )
             result = {
                 "operation": "create",
+                "block_type": block_type,
                 "project": str(project_name),
                 "plc": str(plc_name),
                 "blocks": imported,
@@ -557,8 +624,16 @@ def main(argv=None):
     elif result["operation"] == "delete":
         print(f"Blocul „{deleted}” a fost șters din PLC-ul „{plc_name}”.")
     else:
-        action = "creat" if result["operation"] == "create" else "importat"
-        print(f"Bloc {action} în proiectul „{project_name}”, PLC „{plc_name}”.")
+        if result["operation"] == "create":
+            block_label = _BLOCK_LABELS[result["block_type"]]
+            print(
+                f"Bloc {block_label} creat în proiectul „{project_name}”, "
+                f"PLC „{plc_name}”."
+            )
+        else:
+            print(
+                f"Bloc importat în proiectul „{project_name}”, PLC „{plc_name}”."
+            )
         print(f"Blocuri: {', '.join(imported)}")
         print("Deschide blocul în TIA Portal și compilează-l pentru verificare.")
     return 0

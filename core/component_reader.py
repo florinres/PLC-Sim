@@ -1,10 +1,14 @@
 import csv
 import json
+from pathlib import Path
 from core.component_class import ComponentClass
 
-COMPONENTS_PATH = "/home/bolcaflorinrares/Documents/repo/PLC-Sim/core/library/components.json"
-CSV_FILE = "/home/bolcaflorinrares/Documents/repo/PLC-Sim/core/library/component_types.csv"
-IMG_SOURCE = "/home/bolcaflorinrares/Documents/repo/PLC-Sim/core/library/resources/"
+BASE_DIR = Path(__file__).resolve().parent.parent
+LIBRARY_DIR = BASE_DIR / "core" / "library"
+
+COMPONENTS_PATH = LIBRARY_DIR / "components.json"
+CSV_FILE = LIBRARY_DIR / "component_types.csv"
+IMG_SOURCE = LIBRARY_DIR / "resources"
 
 runtime_component_list = []
 

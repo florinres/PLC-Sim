@@ -59,9 +59,18 @@ Când modifici circuitul în editor, apeși **F5** (Reîncarcă) în simulator.
 | Acțiune | Cum |
 |---|---|
 | Adaugi o componentă | Tragi din paletă pe canvas sau **dublu-click** pe ea în paletă (apare în centrul vizibil) |
+| Plasezi componentele | Componenta nouă este mutată automat în cea mai apropiată poziție liberă, cu spațiu între elemente |
+| Navighezi biblioteca | Folosești căutarea și grupurile expandabile; previzualizările sunt desenate cu același stil ca componentele din circuit |
 | Cauți în paletă | Scrii în câmpul de sus (ex. `timer`, `buton`, `motor`); se caută și după numele categoriei |
 | Muți | Tragi componenta; se aliniază automat la grilă |
 | Legi cu fir | Tragi de la un **port** (cerc portocaliu) la alt port, de la ieșire la intrare |
+| Alegi tipul firului | În bara „Fir" alegi normal, punctat, gros sau semnal; stilul se aplică firului nou sau firelor selectate |
+| Taie / copiezi / lipești | Folosești butoanele din bara „Editare" sau scurtăturile `Ctrl+X`, `Ctrl+C`, `Ctrl+V` |
+| Aliniezi componentele | Selectezi două sau mai multe componente și folosești butoanele din bara „Aliniere" |
+| Distribui componentele | Selectezi cel puțin trei componente și folosești „Distribuie orizontal"/„Distribuie vertical" |
+| Rutezi un fir | Dublu-click pe fir adaugă un punct; tragi punctul pentru a schimba traseul; `Del` elimină punctul selectat |
+| Navighezi circuitul mare | Folosești miniatura din colțul din dreapta-jos sau dai click în ea pentru a centra vizualizarea |
+| Validezi circuitul | Apeși „Validează circuitul" pentru porturi neconectate, șine lipsă, adrese de ieșire duplicate și bucle |
 | Editezi adresa și parametrii | **Dublu-click** pe componentă (`I0.0`, `Q0.0`, `PT`, `PV`, `A`, `B` etc.) |
 | Ștergi | `Del` sau `Backspace` (firele componentei dispar odată cu ea) |
 | Selectezi mai multe | Tragi un dreptunghi pe zona liberă |
@@ -106,23 +115,52 @@ Simulatorul rulează **scan-uri** ca un PLC: rungurile se evaluează de sus în 
 |---|---|---|
 | Deschide | `Ctrl+O` | Încarcă un circuit |
 | Reîncarcă | `F5` | Reîncarcă fișierul curent |
+| Vizualizare 3D | — | Comută între schema LAD și panoul izometric cu componente și fire animate |
 | Pauză / Rulează | `Space` | Pornește sau oprește scan-ul automat |
 | Pas | `F10` | Execută un singur scan (durata e setabilă în „Pas manual") |
 | Reset | `F6` | Resetează variabilele, timerele și contoarele |
 
 - **Interval scan (ms)**: cât de des rulează scan-ul în modul automat.
 - **Pas manual (ms)**: timpul simulat adăugat la fiecare apăsare de „Pas".
+- Vederea 3D reprezintă stările logice ale simulării; firele verzi animate indică semnale active, nu valori fizice de curent.
 
 ### Intrări și variabile
 
 - **Click pe un contact** comută variabila lui. Variabilele comandate de o bobină, timer sau contor nu se pot comuta.
 - **Butoanele momentane** (Buton NO/NC) rămân active cât ții mouse-ul apăsat. În pauză se comportă ca un comutator, ca să poți face `Pas` cu ele active.
 - **Tabelul de variabile** (dreapta) afișează toate variabilele. Intrările și valorile numerice (ex. `MW10`) se pot edita cu dublu-click. Valorile acceptate: `0`/`1`, `true`/`false`, numere.
+- **Debugging la hover**: treci cu mouse-ul peste o componentă pentru a vedea starea, valorile variabilelor și semnalele fiecărui port conectat.
 - Timerele expun `T1.Q` și `T1.ET` (în ms). Contoarele expun `C1.Q` și `C1.CV`. Le poți folosi ca adrese la contacte sau ca operanzi la comparatoare.
 
 ### Formatul timpului (parametrul `PT`)
 
 `T#5s`, `T#500ms`, `T#1m30s`, `T#2s500ms`, `T#1h`. Un număr simplu este interpretat ca **milisecunde**.
+
+### Export SimaticML pentru TIA Portal V18
+
+Din bara **Export**, alege „Exportă SimaticML V18”. Se generează un bloc **FC LAD** cu câte un network pentru fiecare rung conectat.
+
+Exportul inițial acceptă contacte **NO/NC**, bobine normale și bobine **SET/RESET**, inclusiv conexiuni în serie și ramuri paralele. Componentele neacceptate (de exemplu timere, contoare și blocuri matematice) opresc exportul și sunt enumerate în mesajul de eroare.
+
+Tag-urile devin pini ai interfeței FC, nu adrese hardware mapate automat. De exemplu, `I0.0` devine pinul `I0_0`; la apelarea blocului în TIA Portal, conectează pinii la tag-urile/adresele PLC dorite. Generatorul nu creează tabelul de tag-uri și nu poate verifica importul sau compilarea fără TIA Portal V18.
+
+#### Import în TIA Portal V18 prin Openness
+
+XML-ul SimaticML nu se importă din dialogul „Add new block”. Pentru import este necesar TIA Portal Openness V18 și un proiect deschis:
+
+1. Verifică dacă utilizatorul Windows este în grupul **Siemens TIA Openness** și redeschide sesiunea Windows după adăugare.
+2. Instalează dependența opțională în mediul virtual: `.\.venv\Scripts\python.exe -m pip install -r requirements-tia-openness.txt`.
+3. Deschide TIA Portal V18 și proiectul țintă. Scriptul nu creează și nu selectează automat un proiect nou.
+4. Din rădăcina proiectului rulează, înlocuind numele proiectului și calea XML dacă diferă:
+
+   ```powershell
+   .\.venv\Scripts\python.exe tools\import_simaticml_v18.py circuits\PLC_Sim.xml --project Test_George --plc PLC_1
+   ```
+
+5. La prima conectare, confirmă promptul de securitate Openness afișat de TIA dacă ai inițiat importul.
+6. Deschide blocul importat în TIA și compilează-l. Importul nu descarcă programul pe CPU și nu creează tabelul de tag-uri.
+
+Implicit, scriptul refuză să înlocuiască un bloc cu același nume; folosește `--overwrite` numai dacă dorești explicit înlocuirea. Pentru instalări într-o locație diferită, specifică `--tia-dir "C:\Program Files\Siemens\Automation\Portal V18"`. Importul efectiv trebuie validat în instalarea TIA Portal V18 folosită de utilizator.
 
 ## Componente disponibile
 
@@ -130,14 +168,20 @@ Simulatorul rulează **scan-uri** ca un PLC: rungurile se evaluează de sus în 
 |---|---|
 | **Structură** | Șină stângă, șină dreaptă, nod (ramificare/SAU), comentariu |
 | **Contacte** | NO, NC, front pozitiv (P), front negativ (N), NOT (inversează fluxul) |
-| **Butoane / senzori** | Buton NO (momentan), buton NC (momentan), oprire de urgență (NC), limitator NO/NC, senzor de proximitate |
+| **Butoane / senzori** | Buton NO/NC, oprire de urgență, limitator, proximitate, debit, fotoelectric, ușă/capotă, temperatură, presiune, nivel, encoder |
 | **Bobine** | Bobină, bobină negată, SET, RESET |
-| **Sarcini (ieșiri)** | Bec, motor, sirenă, electroventil |
-| **Bistabile** | SR (set dominant), RS (reset dominant) |
-| **Timere / contoare** | TON, TOF, TP, CTU, CTD |
+| **Bobine speciale** | Bobină pe front pozitiv/negativ, bistabil T |
+| **Sarcini (ieșiri)** | Bec, motor, motor reversibil, sirenă, electroventil, ventilator, solenoid, contactor, alarmă, frână, lumină industrială, valvă pneumatică |
+| **Bistabile** | SR (set dominant), RS (reset dominant), T |
+| **Timere / contoare** | TON, TOF, TP, TONR, CTU, CTD, CTUD |
 | **Comparatoare** | `==`, `<>`, `>`, `>=`, `<`, `<=` |
-| **Matematică** | ADD, SUB, MUL, DIV, MOVE (cu EN/ENO) |
-| **Logică** | AND, OR, XOR |
+| **Comparatoare avansate** | IN_RANGE, OUT_RANGE |
+| **Matematică** | ADD, SUB, MUL, DIV, MOD, INC, DEC, ABS, MIN, MAX, LIMIT, MOVE, SEL, SCALE, NORM_X, SCALE_X, CONVERT, SHL, SHR, operații pe cuvânt, SQRT, POW, AVG, ROUND, ADD3, MIN3, MAX3, CLAMP |
+| **Logică** | AND/OR/XOR, NAND/NOR/XNOR, variante cu 3 și 4 intrări |
+| **Alimentare / structură** | Surse +24V, +12V, +5V, +3.3V, GND, șine, nod, comentariu, network, apel FC și RET |
+
+Biblioteca conține în prezent **121 de componente**. Definițiile sunt generate din
+[`core/library/component_types.csv`](core/library/component_types.csv), iar paleta le afișează automat.
 
 ### Note despre comportament
 
@@ -145,7 +189,12 @@ Simulatorul rulează **scan-uri** ca un PLC: rungurile se evaluează de sus în 
 - **Contactele P/N** detectează frontul variabilei și produc un impuls de **un singur scan**.
 - **TON** întârzie anclanșarea, **TOF** întârzie declanșarea, **TP** dă un impuls de durată fixă pornit de frontul pozitiv.
 - **CTU** numără frontul pozitiv de pe `CU` (`R` resetează). **CTD** scade la fiecare front pe `CD` (`LD` încarcă `PV`), iar `Q` e activ când valoarea ajunge la 0 sau sub.
+- **CTUD** numără atât în sus, cât și în jos; `QU` indică atingerea limitei superioare, iar `QD` indică valoarea 0 sau mai mică.
+- **TONR** păstrează timpul acumulat până la reset; `R` îl anulează.
+- **IN_RANGE** și **OUT_RANGE** verifică o valoare față de limitele `MIN` și `MAX`.
 - **Blocurile matematice** se execută doar cât `EN` e activ. `DIV` cu numere întregi trunchiază spre zero, iar împărțirea la zero lasă `ENO` pe 0 și nu scrie rezultatul.
+- **SQRT** cu argument negativ lasă `ENO` pe 0 și nu scrie rezultatul; `SCALE` transformă 0..27648 în intervalul `MIN..MAX`.
+- Porțile cu 3/4 intrări folosesc toate porturile `IN1`…`INn`; XNOR este activ când numărul intrărilor active este par.
 - Bobinele își scriu variabila în ordinea programului. Un contact situat înaintea bobinei, în același rung, vede valoarea din scan-ul anterior, ca pe un PLC real (de aici funcționează automenținerea).
 
 ## Formatul fișierului
@@ -170,7 +219,7 @@ Circuitele sunt JSON simplu, citit atât de editor, cât și de simulator:
 }
 ```
 
-- `type` trebuie să existe în `core/library.py`.
+- `type` trebuie să existe în biblioteca generată din `core/library/component_types.csv`.
 - `tag` este adresa variabilei (`I`, `Q`, `M`, `T`, `C` etc.).
 - `params` conține parametrii specifici (`PT`, `PV`, `A`, `B`, `IN1`, `IN2`, `OUT`, `TEXT`).
 - Un fir merge de la o **ieșire** la o **intrare**: `from: [id, port_ieșire]`, `to: [id, port_intrare]`.
@@ -182,7 +231,8 @@ circuit_tool/
 ├── requirements.txt
 ├── README.md
 ├── core/                  # partea comună, fără UI
-│   ├── library.py         # definițiile tuturor componentelor
+│   ├── library.py         # încărcarea definițiilor componentelor
+│   ├── library/           # CSV-ul sursă și JSON-ul generat
 │   ├── model.py           # Component, Wire, Circuit (dataclass-uri)
 │   └── io.py              # salvare / încărcare JSON
 ├── editor/                # aplicația 1
@@ -201,10 +251,11 @@ Fiecare folder cu cod (`core/`, `editor/`, `simulator/`) trebuie să conțină u
 
 ## Cum adaugi o componentă nouă
 
-1. **`core/library.py`**: adaugi o intrare în `COMPONENT_TYPES` cu `_spec(...)`:
+1. **`core/library/component_types.csv`**: adaugi un rând cu tipul, grupa, desenul, logica, dimensiunea,
+   adresa implicită, porturile și parametrii. `core/library.py` generează automat `components.json`.
    - `kind` stabilește cum se desenează (`contact`, `coil`, `load`, `box`, `rail`, `junction`, `note`).
    - `logic` stabilește ce face în simulator.
-   - Porturile sunt `(nume, y)`, cu `y` multiplu de 20.
+   - Porturile sunt `nume:y`, cu `y` multiplu de 20.
 2. **`editor/items.py`**: dacă ai nevoie de un simbol nou, adaugi o ramură în `paint`.
 3. **`simulator/engine.py`**: dacă folosești o valoare nouă pentru `logic`, adaugi o ramură în `_eval` (și, dacă e cazul, în `_discover` și `status_text`).
 
@@ -220,9 +271,10 @@ Paleta, salvarea și clipboard-ul preiau componenta automat.
 ## Planuri
 
 - [ ] Generator de cod **LAD pentru TIA Portal** (export XML SimaticML sau automatizare prin TIA Openness)
-- [ ] Mai multe componente (CTUD, RTO, conversii de tip)
-- [ ] Validare circuit (intrări nelegate, bobine fără șină, adrese duplicate)
-- [ ] Teste automate pentru motorul de simulare
+- [x] Export SimaticML V18 pentru contacte NO/NC, bobine și rețele serie/paralel
+- [x] Bibliotecă extinsă pentru automate, senzori, logică, timere, contoare și operații matematice
+- [x] Validare circuit (intrări nelegate, șine lipsă, adrese de ieșire duplicate și bucle)
+- [x] Teste automate pentru motorul de simulare și validarea adreselor de ieșire
 
 ## Licență
 

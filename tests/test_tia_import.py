@@ -16,8 +16,11 @@ from tools.import_simaticml_v18 import (
     create_lad_fc_in_open_tia,
     delete_block_from_open_tia,
     list_blocks_in_open_tia,
+<<<<<<< HEAD
     list_plcs_in_open_tia,
     main,
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
     read_simaticml_fc,
 )
 
@@ -81,6 +84,7 @@ class SimaticMLImportValidationTests(unittest.TestCase):
         flgnet = root.find(".//{*}FlgNet")
         self.assertIsNotNone(flgnet)
         self.assertEqual([], list(flgnet.find("{*}Parts")))
+<<<<<<< HEAD
         wires = flgnet.find("{*}Wires")
         self.assertIsNotNone(wires)
         wire, = list(wires)
@@ -89,6 +93,9 @@ class SimaticMLImportValidationTests(unittest.TestCase):
         self.assertEqual(
             ["Powerrail"], [child.tag.rsplit("}", 1)[-1] for child in wire]
         )
+=======
+        self.assertEqual([], list(flgnet.find("{*}Wires")))
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 
     def test_rejects_empty_lad_fc_name(self):
         with self.assertRaisesRegex(TiaImportError, "Numele blocului nu poate fi gol"):
@@ -180,6 +187,7 @@ class SimaticMLImportValidationTests(unittest.TestCase):
             result,
         )
 
+<<<<<<< HEAD
     def test_lists_plc_software_in_open_project(self):
         class FakePlcSoftware:
             def __init__(self, name):
@@ -274,6 +282,8 @@ class SimaticMLImportValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(TiaImportError, "Mai multe PLC-uri"):
                 list_plcs_in_open_tia()
 
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
     def test_deletes_only_the_requested_block(self):
         block = Mock()
         blocks = Mock()
@@ -308,6 +318,7 @@ class SimaticMLImportValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(TiaImportError, "nu există"):
                 delete_block_from_open_tia("Missing")
 
+<<<<<<< HEAD
     def test_cli_lists_blocks_as_json(self):
         output = io.StringIO()
         with patch(
@@ -367,6 +378,8 @@ class SimaticMLImportValidationTests(unittest.TestCase):
             json.loads(output.getvalue()),
         )
 
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 
 if __name__ == "__main__":
     unittest.main()

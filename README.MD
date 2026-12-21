@@ -164,17 +164,7 @@ XML-ul SimaticML nu se importă din dialogul „Add new block”. Pentru import 
 5. La prima conectare, confirmă promptul de securitate Openness afișat de TIA dacă ai inițiat importul.
 6. Deschide blocul creat/importat în TIA și compilează-l. Scriptul de creare refuză numele existente și alege următorul număr liber de bloc. Operația nu descarcă programul pe CPU și nu creează tabelul de tag-uri.
 
-La import, scriptul refuză implicit să înlocuiască un bloc cu același nume; folosește `--overwrite` numai dacă dorești explicit înlocuirea. `--overwrite` nu se aplică la crearea unui bloc nou. Pentru instalări într-o locație diferită, specifică `--tia-dir "C:\Program Files\Siemens\Automation\Portal V18"`. Importul/crearea efectivă trebuie validată în instalarea TIA Portal V18 folosită de utilizator.
-
-#### Interfață grafică pentru blocuri
-
-Din rădăcina proiectului pornește utilitarul:
-
-```powershell
-.\.venv\Scripts\python.exe -m tools.tia_tools
-```
-
-În câmpul Proiect poți introduce numele proiectului deschis sau îl poți lăsa gol dacă este deschis un singur proiect. Apasă **Încarcă PLC-uri**, apoi selectează PLC-ul din lista nededitabilă; pentru mai multe PLC-uri, selectarea unuia reîncarcă automat lista blocurilor sale. La importul XML, bifa de suprascriere permite înlocuirea blocului cu același nume; crearea unui FC nou continuă să refuze numele existente. Pentru ștergere, selectează un bloc și confirmă dialogul; ștergerea afectează proiectul deschis în TIA Portal și nu poate fi anulată din aplicație. Operațiile Openness rulează separat de interfață; dacă TIA afișează un prompt de securitate, confirmă-l în TIA Portal. Fereastra utilitarului rămâne responsivă în timpul operației.
+Implicit, scriptul refuză să înlocuiască un bloc cu același nume; folosește `--overwrite` numai dacă dorești explicit înlocuirea. Pentru instalări într-o locație diferită, specifică `--tia-dir "C:\Program Files\Siemens\Automation\Portal V18"`. Importul efectiv trebuie validat în instalarea TIA Portal V18 folosită de utilizator.
 
 ## Componente disponibile
 

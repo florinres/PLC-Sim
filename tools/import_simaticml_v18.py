@@ -15,6 +15,7 @@ class TiaImportError(RuntimeError):
 
 
 @dataclass(frozen=True)
+<<<<<<< HEAD
 class _OpenTiaProject:
     tia: Any
     project: Any
@@ -26,6 +27,8 @@ class _OpenTiaProject:
 
 
 @dataclass(frozen=True)
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 class _OpenTiaTarget:
     tia: Any
     project: Any
@@ -122,9 +125,13 @@ def create_empty_lad_fc_xml(block_name, block_number):
         {"xmlns": "http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"},
     )
     ET.SubElement(flgnet, "Parts")
+<<<<<<< HEAD
     wires = ET.SubElement(flgnet, "Wires")
     wire = ET.SubElement(wires, "Wire", {"UId": "1"})
     ET.SubElement(wire, "Powerrail")
+=======
+    ET.SubElement(flgnet, "Wires")
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
     ET.SubElement(unit_attributes, "ProgrammingLanguage").text = "LAD"
     unit_objects = ET.SubElement(compile_unit, "ObjectList")
     add_text_object(unit_objects, 4, "Comment")
@@ -269,7 +276,11 @@ def _attach_single_open_tia(tia_portal_type):
     return processes[0].Attach()
 
 
+<<<<<<< HEAD
 def _open_tia_project(project_selector, tia_directory):
+=======
+def _open_tia_target(plc_name, project_selector, tia_directory):
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
     tia_directory = _find_tia_directory(tia_directory)
     (tia_portal_type, import_options_type, software_container_type,
      plc_software_type, file_info_type, resolver) = _load_openness(tia_directory)
@@ -284,8 +295,12 @@ def _open_tia_project(project_selector, tia_directory):
         file_info_type,
         resolver,
     )
+    return _OpenTiaTarget(
+        tia, project, plc, import_options_type, file_info_type, resolver
+    )
 
 
+<<<<<<< HEAD
 def _open_tia_target(plc_name, project_selector, tia_directory):
     context = _open_tia_project(project_selector, tia_directory)
     plc = _find_plc_software(
@@ -304,6 +319,8 @@ def _open_tia_target(plc_name, project_selector, tia_directory):
     )
 
 
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 def create_lad_fc_in_open_tia(block_name, plc_name="PLC_1", project_selector=None,
                               tia_directory=None):
     """Create a new, empty LAD FC in the selected PLC of the open TIA project."""
@@ -346,6 +363,7 @@ def create_lad_fc_in_open_tia(block_name, plc_name="PLC_1", project_selector=Non
     return target.project.Name, target.plc.Name, imported_names
 
 
+<<<<<<< HEAD
 def list_plcs_in_open_tia(project_selector=None, tia_directory=None):
     """Return unique PLC software names from the selected open project."""
     context = _open_tia_project(project_selector, tia_directory)
@@ -365,6 +383,8 @@ def list_plcs_in_open_tia(project_selector=None, tia_directory=None):
     return context.project.Name, sorted(plc_devices)
 
 
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 def list_blocks_in_open_tia(plc_name="PLC_1", project_selector=None, tia_directory=None):
     """Return block names, numbers, and languages from the selected PLC."""
     target = _open_tia_target(
@@ -470,6 +490,14 @@ def main(argv=None):
         help="Numele blocului pentru --create-empty-fc (implicit: FC_LAD_1)",
     )
     parser.add_argument(
+        "--create-empty-fc", action="store_true",
+        help="Creează un bloc FC nou, gol, în limbaj LAD",
+    )
+    parser.add_argument(
+        "--name", default="FC_LAD_1",
+        help="Numele blocului pentru --create-empty-fc (implicit: FC_LAD_1)",
+    )
+    parser.add_argument(
         "--overwrite", action="store_true",
         help="Înlocuiește blocul cu același nume dacă există deja",
     )
@@ -477,6 +505,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     try:
+<<<<<<< HEAD
         if args.list_plcs:
             if args.xml or args.overwrite:
                 parser.error("--list-plcs nu acceptă XML sau --overwrite.")
@@ -514,6 +543,9 @@ def main(argv=None):
                 "deleted": deleted,
             }
         elif args.create_empty_fc:
+=======
+        if args.create_empty_fc:
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
             if args.xml:
                 parser.error("Nu specifica XML împreună cu --create-empty-fc.")
             if args.overwrite:
@@ -521,28 +553,35 @@ def main(argv=None):
             project_name, plc_name, imported = create_lad_fc_in_open_tia(
                 args.name, args.plc, args.project, args.tia_dir
             )
+<<<<<<< HEAD
             result = {
                 "operation": "create",
                 "project": str(project_name),
                 "plc": str(plc_name),
                 "blocks": imported,
             }
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
         else:
             if not args.xml:
                 parser.error("Specifică un XML sau folosește --create-empty-fc.")
             project_name, plc_name, imported = import_into_open_tia(
                 args.xml, args.plc, args.project, args.tia_dir, args.overwrite
             )
+<<<<<<< HEAD
             result = {
                 "operation": "import",
                 "project": str(project_name),
                 "plc": str(plc_name),
                 "blocks": imported,
             }
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
     except Exception as ex:
         print(f"OPERAȚIE EȘUATĂ: {ex}", file=sys.stderr)
         return 1
 
+<<<<<<< HEAD
     if args.json:
         print(json.dumps(result))
     elif result["operation"] == "plcs":
@@ -558,6 +597,12 @@ def main(argv=None):
         print(f"Bloc {action} în proiectul „{project_name}”, PLC „{plc_name}”.")
         print(f"Blocuri: {', '.join(imported)}")
         print("Deschide blocul în TIA Portal și compilează-l pentru verificare.")
+=======
+    action = "creat" if args.create_empty_fc else "importat"
+    print(f"Bloc {action} în proiectul „{project_name}”, PLC „{plc_name}”.")
+    print(f"Blocuri: {', '.join(imported)}")
+    print("Deschide blocul în TIA Portal și compilează-l pentru verificare.")
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
     return 0
 
 

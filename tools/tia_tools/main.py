@@ -1,4 +1,5 @@
 """Graphical front end for importing and managing TIA Portal PLC blocks."""
+<<<<<<< HEAD
 import json
 import sys
 from pathlib import Path
@@ -8,6 +9,13 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+=======
+import sys
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QApplication,
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
     QFileDialog,
     QFormLayout,
     QGroupBox,
@@ -26,16 +34,26 @@ from PySide6.QtWidgets import (
 
 from tools.import_simaticml_v18 import (
     TiaImportError,
+<<<<<<< HEAD
 )
 
 ROOT_DIRECTORY = Path(__file__).resolve().parents[2]
 
+=======
+    create_lad_fc_in_open_tia,
+    delete_block_from_open_tia,
+    import_into_open_tia,
+    list_blocks_in_open_tia,
+)
+
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 
 class TiaToolsWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("PLC-Sim - TIA Portal V18")
         self.resize(760, 680)
+<<<<<<< HEAD
         self._busy = False
         self._pending_action = None
         self._refresh_after_operation = False
@@ -46,6 +64,8 @@ class TiaToolsWindow(QMainWindow):
         self._process.readyReadStandardError.connect(self._collect_stderr)
         self._process.finished.connect(self._process_finished)
         self._process.errorOccurred.connect(self._process_error)
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 
         central = QWidget(self)
         layout = QVBoxLayout(central)
@@ -54,6 +74,7 @@ class TiaToolsWindow(QMainWindow):
         connection_form = QFormLayout(connection_group)
         self.project_name = QLineEdit()
         self.project_name.setPlaceholderText("Lasă gol dacă este deschis un singur proiect")
+<<<<<<< HEAD
         self.project_name.textChanged.connect(self._project_changed)
         project_row = QHBoxLayout()
         project_row.addWidget(self.project_name)
@@ -65,6 +86,10 @@ class TiaToolsWindow(QMainWindow):
         self.plc_name.setPlaceholderText("Încarcă PLC-urile proiectului")
         self.plc_name.currentIndexChanged.connect(self._plc_changed)
         connection_form.addRow("Proiect:", project_row)
+=======
+        self.plc_name = QLineEdit("PLC_1")
+        connection_form.addRow("Proiect:", self.project_name)
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
         connection_form.addRow("PLC:", self.plc_name)
         layout.addWidget(connection_group)
 
@@ -73,6 +98,7 @@ class TiaToolsWindow(QMainWindow):
         file_row = QHBoxLayout()
         self.xml_path = QLineEdit()
         self.xml_path.setPlaceholderText("Selectează un fișier SimaticML XML")
+<<<<<<< HEAD
         self.browse_button = QPushButton("Alege fișier...")
         self.browse_button.clicked.connect(self._browse_xml)
         file_row.addWidget(self.xml_path)
@@ -85,18 +111,34 @@ class TiaToolsWindow(QMainWindow):
             "Se aplică doar la importul XML; crearea unui FC nou refuză numele existente."
         )
         import_layout.addWidget(self.overwrite_check)
+=======
+        browse_button = QPushButton("Alege fișier...")
+        browse_button.clicked.connect(self._browse_xml)
+        file_row.addWidget(self.xml_path)
+        file_row.addWidget(browse_button)
+        import_layout.addLayout(file_row)
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 
         self.new_block_name = QLineEdit("FC_LAD_1")
         import_layout.addWidget(QLabel("Nume pentru FC LAD nou:"))
         import_layout.addWidget(self.new_block_name)
 
         action_row = QHBoxLayout()
+<<<<<<< HEAD
         self.import_button = QPushButton("Încarcă XML în TIA Portal")
         self.import_button.clicked.connect(self._import_xml)
         self.create_button = QPushButton("Creează FC LAD gol")
         self.create_button.clicked.connect(self._create_empty_fc)
         action_row.addWidget(self.import_button)
         action_row.addWidget(self.create_button)
+=======
+        import_button = QPushButton("Încarcă XML în TIA Portal")
+        import_button.clicked.connect(self._import_xml)
+        create_button = QPushButton("Creează FC LAD gol")
+        create_button.clicked.connect(self._create_empty_fc)
+        action_row.addWidget(import_button)
+        action_row.addWidget(create_button)
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
         import_layout.addLayout(action_row)
         layout.addWidget(import_group)
 
@@ -106,6 +148,7 @@ class TiaToolsWindow(QMainWindow):
         self.block_list.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
         blocks_layout.addWidget(self.block_list)
         block_action_row = QHBoxLayout()
+<<<<<<< HEAD
         self.refresh_button = QPushButton("Reîncarcă lista")
         self.refresh_button.clicked.connect(self._refresh_blocks)
         self.delete_button = QPushButton("Șterge blocul selectat...")
@@ -113,6 +156,17 @@ class TiaToolsWindow(QMainWindow):
         self.delete_button.clicked.connect(self._delete_selected_block)
         self.block_list.itemSelectionChanged.connect(self._update_delete_button)
         block_action_row.addWidget(self.refresh_button)
+=======
+        refresh_button = QPushButton("Reîncarcă lista")
+        refresh_button.clicked.connect(self._refresh_blocks)
+        self.delete_button = QPushButton("Șterge blocul selectat...")
+        self.delete_button.setEnabled(False)
+        self.delete_button.clicked.connect(self._delete_selected_block)
+        self.block_list.itemSelectionChanged.connect(
+            lambda: self.delete_button.setEnabled(self.block_list.currentItem() is not None)
+        )
+        block_action_row.addWidget(refresh_button)
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
         block_action_row.addWidget(self.delete_button)
         blocks_layout.addLayout(block_action_row)
         layout.addWidget(blocks_group, 1)
@@ -125,6 +179,7 @@ class TiaToolsWindow(QMainWindow):
 
         self.setCentralWidget(central)
         self.statusBar().showMessage(
+<<<<<<< HEAD
             "Deschide proiectul în TIA Portal V18 și încarcă PLC-urile proiectului."
         )
 
@@ -157,6 +212,17 @@ class TiaToolsWindow(QMainWindow):
         if project_name:
             arguments.extend(("--project", project_name))
         return arguments
+=======
+            "Deschide proiectul țintă în TIA Portal V18, apoi reîncarcă lista de blocuri."
+        )
+
+    def _target(self):
+        plc_name = self.plc_name.text().strip()
+        if not plc_name:
+            raise TiaImportError("Completează numele PLC-ului.")
+        project_name = self.project_name.text().strip() or None
+        return plc_name, project_name
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 
     def _browse_xml(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -172,6 +238,7 @@ class TiaToolsWindow(QMainWindow):
         self.statusBar().showMessage(f"Eroare: {error}")
         QMessageBox.critical(self, title, str(error))
 
+<<<<<<< HEAD
     def _start_cli_action(self, action, arguments, refresh_after=False):
         if self._busy:
             QMessageBox.information(self, "Operație în curs", "Așteaptă terminarea operației curente.")
@@ -297,6 +364,8 @@ class TiaToolsWindow(QMainWindow):
             not self._busy and self.block_list.currentItem() is not None
         )
 
+=======
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
     def _import_xml(self):
         xml_path = self.xml_path.text().strip()
         if not xml_path:
@@ -304,6 +373,7 @@ class TiaToolsWindow(QMainWindow):
             return
 
         try:
+<<<<<<< HEAD
             arguments = [xml_path, *self._target_arguments()]
         except TiaImportError as ex:
             self._show_error("Import eșuat", ex)
@@ -312,6 +382,19 @@ class TiaToolsWindow(QMainWindow):
         if self.overwrite_check.isChecked():
             arguments.append("--overwrite")
         self._start_cli_action("import", arguments, refresh_after=True)
+=======
+            plc_name, project_name = self._target()
+            project, plc, imported = import_into_open_tia(
+                xml_path, plc_name=plc_name, project_selector=project_name
+            )
+        except (TiaImportError, OSError) as ex:
+            self._show_error("Import eșuat", ex)
+            return
+
+        message = f"Import reușit în proiectul „{project}”, PLC „{plc}”: {', '.join(imported)}."
+        self._show_success(message)
+        self._refresh_blocks()
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 
     def _create_empty_fc(self):
         block_name = self.new_block_name.text().strip()
@@ -320,6 +403,7 @@ class TiaToolsWindow(QMainWindow):
             return
 
         try:
+<<<<<<< HEAD
             arguments = [
                 "--create-empty-fc",
                 "--name",
@@ -407,6 +491,32 @@ class TiaToolsWindow(QMainWindow):
             name = block["name"]
             number = block["number"]
             language = block["language"]
+=======
+            plc_name, project_name = self._target()
+            project, plc, created = create_lad_fc_in_open_tia(
+                block_name, plc_name=plc_name, project_selector=project_name
+            )
+        except (TiaImportError, OSError) as ex:
+            self._show_error("Crearea blocului a eșuat", ex)
+            return
+
+        message = f"Bloc creat în proiectul „{project}”, PLC „{plc}”: {', '.join(created)}."
+        self._show_success(message)
+        self._refresh_blocks()
+
+    def _refresh_blocks(self):
+        try:
+            plc_name, project_name = self._target()
+            project, plc, blocks = list_blocks_in_open_tia(
+                plc_name=plc_name, project_selector=project_name
+            )
+        except (TiaImportError, OSError) as ex:
+            self._show_error("Nu s-a putut citi lista blocurilor", ex)
+            return
+
+        self.block_list.clear()
+        for name, number, language in blocks:
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
             item = QListWidgetItem(f"{name}   [{number}]   {language}")
             item.setData(Qt.ItemDataRole.UserRole, name)
             self.block_list.addItem(item)
@@ -433,6 +543,7 @@ class TiaToolsWindow(QMainWindow):
             return
 
         try:
+<<<<<<< HEAD
             arguments = [
                 "--delete-block",
                 block_name,
@@ -443,6 +554,20 @@ class TiaToolsWindow(QMainWindow):
             return
 
         self._start_cli_action("delete", arguments, refresh_after=True)
+=======
+            plc_name, project_name = self._target()
+            project, plc, deleted = delete_block_from_open_tia(
+                block_name, plc_name=plc_name, project_selector=project_name
+            )
+        except (TiaImportError, OSError) as ex:
+            self._show_error("Ștergerea blocului a eșuat", ex)
+            return
+
+        self._show_success(
+            f"Blocul „{deleted}” a fost șters din PLC „{plc}”, proiect „{project}”."
+        )
+        self._refresh_blocks()
+>>>>>>> 938abb7f8d031b50966e681f406edcb78b082689
 
     def _show_success(self, message):
         self.statusBar().showMessage(message)

@@ -121,10 +121,6 @@
                   <IdentCon UId="8" />
                   <NameCon UId="7" Name="operand" />
                 </Wire>
-                <Wire UId="19">
-                  <NameCon UId="7" Name="out" />
-                  <Powerrail />
-                </Wire>
               </Wires>
             </FlgNet>
           </NetworkSource>

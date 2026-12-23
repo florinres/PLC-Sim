@@ -397,7 +397,9 @@ def generate_simaticml(circuit, block_name="PLC_Sim", block_number=1):
         unit = _sub(objects, "SW.Blocks.CompileUnit",
                     ID=ids.next(), CompositionName="CompileUnits")
         unit_attributes = _sub(unit, "AttributeList")
-        _network_source(unit_attributes, group, incoming, components, aliases, ids)
+        _network_source(
+            unit_attributes, group, incoming, components, aliases, ids
+        )
         unit_objects = _sub(unit, "ObjectList")
         _text_object(unit_objects, ids, "Comment")
         _text_object(unit_objects, ids, "Title", f"Rung {index}")

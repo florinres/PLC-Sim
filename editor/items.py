@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QGraphicsEllipseItem, QGraphicsItem, QGraphicsPath
 from core.library import COMPONENT_TYPES, GRID
 from core.model import WIRE_STYLES
 
-DARK = QColor("#222222")
+DARK = QColor("#172033")
 SEL = QColor("#1d4ed8")
 AL = Qt.AlignmentFlag
 WIRE_STYLE_LABELS = {
@@ -193,12 +193,13 @@ class WireItem(QGraphicsPathItem):
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable)
 
     def _pen_for(self, color, selected=False):
-        width = 3 if self.style == "thick" else 2
+        width = 5 if self.style == "thick" else 3
         if selected:
             width += 1
         pen = QPen(color, width)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        pen.setCosmetic(True)
         if self.style == "dashed":
             pen.setStyle(Qt.PenStyle.DashLine)
         elif self.style == "signal":

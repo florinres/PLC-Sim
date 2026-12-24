@@ -72,6 +72,7 @@ Când modifici circuitul în editor, apeși **F5** (Reîncarcă) în simulator.
 | Navighezi circuitul mare | Folosești miniatura din colțul din dreapta-jos sau dai click în ea pentru a centra vizualizarea |
 | Validezi circuitul | Apeși „Validează circuitul" pentru porturi neconectate, șine lipsă, adrese de ieșire duplicate și bucle |
 | Editezi adresa și parametrii | Selectezi componenta și apeși **Editează componenta** în bara **Editare** sau faci **dublu-click** pe ea (`I0.0`, `Q0.0`, `PT`, `PV`, `A`, `B` etc.) |
+| Generezi LAD din schema electrică | Apeși butonul separat **Import**, încarci o imagine și verifici adresele protecției termice, STOP, START și bobinei |
 | Ștergi | `Del` sau `Backspace` (firele componentei dispar odată cu ea) |
 | Selectezi mai multe | Tragi un dreptunghi pe zona liberă |
 
@@ -97,6 +98,8 @@ Când modifici circuitul în editor, apeși **F5** (Reîncarcă) în simulator.
 - Mai multe fire dintr-o **ieșire** înseamnă ramificare.
 - Pentru ramuri paralele, pune ramura la cel puțin **80 px** sub rung, ca textele să nu se suprapună.
 - Portul șinei e la `y + 60`, iar al contactelor la `y + 20`. Pune șina cu **40 px mai sus** decât contactele ca firul să iasă drept.
+
+Importul de schemă electrică acceptă imagini PNG, JPG și BMP. Generatorul asistat suportă tiparul de pornire motor din exemplu: protecție termică NC, STOP NC, START NO, contact de automenținere și bobină. Imaginea este afișată pentru verificare; adresele trebuie confirmate/editate înainte de generare. Alte topologii nu sunt convertite automat. Diagrama generată înlocuiește canvasul curent după confirmare și poate fi salvată ca fișier JSON. Săgeata în jos de la capătul unei bare afișează comenzile ascunse când nu este suficient spațiu.
 
 ## Simulatorul
 

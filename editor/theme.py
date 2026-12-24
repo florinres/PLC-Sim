@@ -49,6 +49,17 @@ APP_STYLESHEET = """
         background: #f1f5f9;
         border-color: #e2e8f0;
     }
+    QToolBar QToolButton#qt_toolbar_ext_button {
+        padding: 0;
+        color: #172033;
+        background: #e2e8f0;
+        border: 1px solid #b8c5d6;
+        border-radius: 4px;
+    }
+    QToolBar QToolButton#qt_toolbar_ext_button:hover {
+        background: #dbeafe;
+        border-color: #3b82f6;
+    }
     QToolButton#editComponentButton {
         color: #ffffff;
         background: #1d4ed8;

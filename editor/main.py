@@ -5,14 +5,16 @@ from pathlib import Path
 from PySide6.QtGui import QAction, QIcon, QKeySequence
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QApplication, QComboBox, QDockWidget, QFileDialog, QLabel,
-                               QMainWindow, QMessageBox, QStyle, QToolBar)
+                               QMainWindow, QMessageBox, QStyle, QToolBar, QToolButton)
 
+from core.electrical_import import build_motor_start_stop_circuit
 from core.io import load_circuit, save_circuit
 from core.simaticml import SimaticMLExportError, generate_simaticml
 from editor.canvas import CircuitScene, CircuitView
 from editor.items import ComponentItem, WIRE_STYLE_LABELS, WireItem
 from editor.palette import Palette
 from editor.pdf_export import export_circuit_pdf
+from editor.schema_import import SchemaImportDialog
 from editor.theme import apply_theme
 
 CIRCUITS_DIR = Path(__file__).resolve().parents[1] / "circuits"
@@ -40,6 +42,20 @@ class MainWindow(QMainWindow):
             ("Salvează ca...", QKeySequence.StandardKey.SaveAs, self.save_as,
              QStyle.StandardPixmap.SP_DialogSaveButton),
         ])
+        import_bar = self._create_toolbar("Import")
+        import_action = QAction(
+            self.style().standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon),
+            "Importă schema electrică", self,
+        )
+        import_action.setToolTip(
+            "Încarcă schema electrică și generează o diagramă LAD pentru comandă motor"
+        )
+        import_action.setStatusTip("Importă o imagine de schemă electrică și generează LAD")
+        import_action.triggered.connect(self.import_electrical_schema)
+        import_bar.addAction(import_action)
+        import_button = import_bar.widgetForAction(import_action)
+        if import_button is not None:
+            import_button.setObjectName("importElectricalSchemaButton")
         self._create_toolbar("Export", [
             ("Exportă SimaticML V18", QKeySequence(), self.export_simaticml,
              QStyle.StandardPixmap.SP_DialogSaveButton),
@@ -152,6 +168,10 @@ class MainWindow(QMainWindow):
             action.setStatusTip(text)
             action.triggered.connect(fn)
             bar.addAction(action)
+        extension_button = bar.findChild(QToolButton, "qt_toolbar_ext_button")
+        if extension_button is not None:
+            extension_button.setArrowType(Qt.ArrowType.DownArrow)
+            extension_button.setToolTip("Afișează comenzile care nu încap în bară")
         return bar
 
     def _edit_selected_component(self):
@@ -224,6 +244,45 @@ class MainWindow(QMainWindow):
                 self._update_title()
             except Exception as ex:
                 QMessageBox.critical(self, "Eroare", str(ex))
+
+    def import_electrical_schema(self):
+        fn, _ = QFileDialog.getOpenFileName(
+            self, "Încarcă schema electrică", str(CIRCUITS_DIR),
+            "Imagini (*.png *.jpg *.jpeg *.bmp)",
+        )
+        if not fn:
+            return
+
+        try:
+            dialog = SchemaImportDialog(self, fn)
+        except ValueError as ex:
+            QMessageBox.warning(self, "Schema electrică", str(ex))
+            return
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+
+        try:
+            circuit = build_motor_start_stop_circuit(*dialog.tags())
+        except ValueError as ex:
+            QMessageBox.warning(self, "Nu se poate genera diagrama LAD", str(ex))
+            return
+
+        if self.scene.components():
+            answer = QMessageBox.question(
+                self, "Înlocuiește diagrama curentă",
+                "Generarea va înlocui toate componentele de pe canvas. Continui?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+        self.scene.push_undo()
+        self.scene.load_circuit(circuit)
+        self.path = None
+        self._update_title()
+        self.view.fit_all()
+        self.statusBar().showMessage("Diagrama LAD a fost generată din schema electrică.", 5000)
 
     def save(self):
         if self.path is None:
